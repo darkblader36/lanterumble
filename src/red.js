@@ -8,7 +8,7 @@ const conPlazo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined
 const dirige=()=>{let b=null;if(room)for(const p of room.peers()){const h=p.presence.h;if(h&&Number.isFinite(h.ep)&&p.peer!=self&&(!b||h.ep>b.presence.h.ep||(h.ep==b.presence.h.ep&&p.peer<b.peer)))b=p}return b};
 async function entra(c,crear){const api=await conPlazo(lib,9000);if(!api)throw WEB?'No se pudo conectar. Revisa tu internet e inténtalo otra vez.':'No se pudo conectar. Abre el juego con tu sesión de Claude iniciada e inténtalo otra vez.';
  if(c.length!=4)throw'El código tiene 4 letras o números.';
- const r=await conPlazo(api.join('lante4-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
+ const r=await conPlazo(api.join('lante5-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
  let yo;for(let i=0;i<60&&!yo;i++){yo=r.peers().find(p=>p.sameTab);if(!yo)await duerme(100)}if(!yo){r.leave();throw'No hay conexión con la sala. Inténtalo otra vez.'}
  room=r;self=yo.peer;code=c;online=true;S=null;lastEv=0;miniVisto=-1;recvAt=now();want=[0,-1];vistoW={};sent={};asiento=-1;gapAt=0;okDesde=now();HUM.fill(null);LAG.fill(0);
  r.onPeers(()=>{},()=>{room=null;if(modo!='inicio'){if(host){WHO.forEach((w,i)=>{if(HUM[i]&&HUM[i]!=self)HUM[i]=null});online=false}else salir('Se perdió la conexión con la sala.')}});
@@ -21,7 +21,7 @@ function estado(){const m=cur;return{ep:epoch,n:++sn,ph:modo,v:view,f:foc,hm:HUM
  mi:m?[miniN,MINIS.indexOf(m),m.on?1:0]:0,c:WHO.map(w=>{const p=w.g.position;return[I(p.x),I(p.y),I(p.z),I(ang(w.g.rotation.y)),I(w.in_.position.y),(w.mv?1:0)|(w.g.visible?2:0)|(w.dead?4:0),I(w.up||0,10),I(w.in_.rotation.x,10)]}),
  o:m&&m.objs?m.objs().flatMap(o=>[I(o.position.x),I(o.position.y),I(o.position.z),I(ang(o.rotation.y)),I(o.scale.x)]):0,s:m&&m.st?m.st():0,
  p:WHO.map(w=>[w.coins,w.lock?1:0,m?w.lb||'':'',w.at,...w.items.map(k=>IK.indexOf(k))]),L:LAMPS.map(i=>lampOf[i].own),q:PQ.map(q=>q&&[q.id,q.k,q.p,Math.max(0,Math.ceil(q.l))]),
- mp:MAPK.indexOf(MAPA),sq:seq.join(''),ba:barajando,ms:msgS,bg:bigS,rd:G?Math.min(G.r,ROUNDS):0,ky:KY,ev:evs,gi:giro,pd:conf.visible?1:0,ck:modo=='juego'?CK:0}}
+ cg:CG,mp:MAPK.indexOf(MAPA),sq:seq.join(''),ba:barajando,ms:msgS,bg:bigS,rd:G?Math.min(G.r,ROUNDS):0,ky:KY,ev:evs,gi:giro,pd:conf.visible?1:0,ck:modo=='juego'?CK:0}}
 /* ---------- quien dirige escucha a los demás ---------- */
 function atiende(){const otro=dirige();if(otro){const e=otro.presence.h.ep;if(e>epoch||(e==epoch&&otro.peer<self)){/* alguien tomó el relevo mientras no estábamos */asiento=HUM.indexOf(self);para();host=false;S=null;miniVisto=-1;want=[want[0]+1,asiento];room.presence({h:null}).catch(()=>{});return}}
  const T0=now(),ps=new Map(room.peers().map(p=>[p.peer,p]));
@@ -32,7 +32,7 @@ function atiende(){const otro=dirige();if(otro){const e=otro.presence.h.ep;if(e>
   if(sent[c.e]&&d.e!=c.e){d.e=c.e;LAG[i]+=(Math.min(.4,(T0-sent[c.e])/1e3)-LAG[i])*.15}
   if(c.m==miniN){d.goal=Array.isArray(c.g)&&Number.isFinite(c.g[0])&&Number.isFinite(c.g[1])?{x:c.g[0]/100,z:c.g[1]/100}:null;if(d.mm!=miniN){d.mm=miniN;d.tt=c.t}if(c.t>d.tt){d.tap+=Math.min(6,c.t-d.tt);d.tt=c.t}d.hold=!!c.d;d.giro=Number.isFinite(c.z)?c.z/100:d.giro||0;d.y=Number.isFinite(c.y)?Math.max(.4,Math.min(8.4,c.y/100)):null;if(Array.isArray(c.a)){d.kid=c.a[0];d.ans=String(c.a[1]).slice(0,20)}}else{d.hold=false;d.y=null}
   if(Array.isArray(c.r))responde(i,c.r[0],c.r[1])}}
-function para(){jobs=[];if(cur)cur.on=false;cur=null;PQ=[null,null,null,null];giro=0;barajando=0;KY=null;teclas();WHO.forEach(w=>{w.busy=false;w.gira=false;w.win=0})}
+function para(){jobs=[];CG=null;if(cur)cur.on=false;cur=null;PQ=[null,null,null,null];giro=0;barajando=0;KY=null;teclas();WHO.forEach(w=>{w.busy=false;w.gira=false;w.win=0})}
 /* relevo */
 function asume(viejo){const e=S;host=true;epoch=e.ep+1;evId=Math.max(evId,lastEv)+1;evs=[];qid=Date.now()%1e7;const vivos=new Set(room.peers().map(p=>p.peer));HUM.forEach((h,i)=>{if(h&&(h==viejo||!vivos.has(h)))HUM[i]=null});WHO.forEach(w=>w.seen=now());LAG.fill(0);okDesde=now();miniN=(e.mi?e.mi[0]:miniN)+1;sent={};para();ROUNDS=e.R;lvl=e.l;S=null;
  if(e.ph=='juego'&&e.ck)jugar(e.ck);else sala()}
@@ -73,7 +73,7 @@ function envia(){if(!room||now()-lastSend<66)return;lastSend=now();
 
 /* ================= pantallas ================= */
 let cardK='';
-function pon(k,html,f,lista){if(cardK===k)return;cardK=k;const c=$('card');c.onclick=f;c.innerHTML=html;c.hidden=!html;c.scrollTop=0}
+function pon(k,html,f,lista){if(cardK===k)return;cardK=k;const c=$('card');c.onclick=f;c.className='';c.innerHTML=html;c.hidden=!html;c.scrollTop=0}
 function escenaInicio(v=true){props();conf.visible=false;big('');keys(null);WHO.forEach((w,i)=>{const tall=innerWidth<innerHeight;if(!v)return;arena.add(w.g);w.g.visible=true;w.dead=w.lock=false;w.win=w.jy=w.mv=0;w.in_.rotation.x=0;w.in_.position.y=0;w.in_.scale.set(1,1,1);w.g.scale.setScalar(1);w.g.position.set(tall?[-1,1,-1.35,1.35][i]:(i-1.5)*1.9,tall&&i>1?1.13:.03,tall?(i<2?1.2:-1.5):0);w.g.rotation.y=0});if(v){stand.visible=innerWidth<innerHeight;inBoard=null;look('gente',true);msg('')}}
 const marca=b=>b?' aria-pressed="true"':'',ops=()=>`<div class="o mp">${MAPK.map(k=>`<button data-m="${k}" style="--k:${MAPAS[k].c}"${marca(k==MAPA)}>${MAPAS[k].t}<small>${MAPAS[k].d}</small></button>`).join('')}</div><div class="o o3">${[[5,'Corta','5 rondas'],[8,'Normal','8 rondas'],[12,'Larga','12 rondas']].map(([r,a,b])=>`<button data-r="${r}"${marca(r==ROUNDS)}>${a}<small>${b}</small></button>`).join('')}${['Tranquilos','Normales','Expertos'].map((a,l)=>`<button data-l="${l}"${marca(l==lvl)}>${a}<small>bots</small></button>`).join('')}</div>`;
 let err='',ocupado='',codS=SALA;
@@ -90,10 +90,10 @@ async function jugar(ck){modo='juego';cardK='';$('card').hidden=true;['pl','top2
 function salir(m=''){$('av').hidden=true;if(online)salirRed();err=m;aviso='';inicio()}
 
 /* dibuja la pregunta que le toca a este teléfono, o lo que espera */
-let btnK='',btnQ=0;function pantalla(){const ac_=$('pl').hidden;if(modo=='juego'&&ac_)['pl','top2'].forEach(i=>$(i).hidden=false);if(modo=='inicio')verInicio();else if(modo=='sala')verSala();
+let btnK='',btnQ=0;function pantalla(){const g=modo!='juego'?null:host?CG:S&&Number.isInteger(S.cg)?S.cg:null;verCarga(g);const ac_=$('pl').hidden;if(modo=='juego'&&ac_)['pl','top2'].forEach(i=>$(i).hidden=false);if(modo=='inicio')verInicio();else if(modo=='sala')verSala();
  else{const qs=host?PQ.map(q=>q&&[q.id,q.k,q.p,Math.max(0,Math.ceil(q.l))]):S?S.q:[],q=me>=0?qs[me]:null,w=WHO[me],a=q&&q[0]!=ans[0]&&ASKS[q[1]]?ASKS[q[1]](q[2],w):null,contesta=v=>{sfx('tap');ans=[q[0],v];if(host)responde(me,q[0],v)};
-  const pinta=(box,o)=>o.forEach(o=>{const e=document.createElement('button');e.className='b'+(o.g?' g':'');e.innerHTML=o.t;e.disabled=!!o.dis;e.onclick=()=>contesta(o.v);box.append(e)});
-  if(a&&!a.bar){if(cardK!='q'+q[0]){pon('q'+q[0],`<h2>${a.h}</h2>${a.b}<div class="${a.list?'l':'r'}"></div>`,null);pinta($('card').lastChild,a.o)}}else pon('','',null);
+  const pinta=(box,o)=>o.forEach(o=>{const e=document.createElement('button');e.className='b'+(o.g?' g':'')+(o.c?' '+o.c:'');e.innerHTML=o.t;e.disabled=!!o.dis;e.onclick=()=>contesta(o.v);box.append(e)});
+  if(a&&!a.bar){if(cardK!='q'+q[0]){pon('q'+q[0],`<h2>${a.h}</h2>${a.b}<div class="${a.list?'l':'r'}"></div>`,null);$('card').className=a.cls||'';pinta($('card').lastChild,a.o)}}else pon('','',null);
   const libres=me<0&&online?HUM.map((h,i)=>h?-1:i).filter(i=>i>=0):[],bk=a&&a.bar?'q'+q[0]:libres.length?'l'+libres:'';if(bk!=btnK){btnK=bk;const b=$('btn');b.innerHTML='';if(a&&a.bar)pinta(b,a.o);else libres.forEach(i=>{const e=document.createElement('button');e.className='b';e.textContent=`Jugar como ${WHO[i].n}`;e.onclick=()=>{sfx('tap');if(host){if(bot(i)){HUM[i]=self;WHO[i].idle=0}}else want=[want[0]+1,i]};b.append(e)})}
   const v=(q&&q[0]!=ans[0]?q:qs[foc])||qs.find(Boolean),s=v?v[3]:null;$('tm').hidden=s==null||s>99;$('tm').textContent='⏱ '+s;$('tm').className=s<=5?'u':'';
   const espera=!a&&qs.some(q=>q&&['regla','como','puestos','final'].includes(q[1])),m=aviso||(a&&a.bar?a.m:espera?'Esperando a los demás…':msgS);$('msg').hidden=!m||!!(a&&!a.bar);if($('msg').textContent!=m)$('msg').textContent=m;return}
@@ -109,9 +109,9 @@ function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math
  if(host)aviso=online&&room&&!room.connected()&&now()-okDesde>4e3?'Reconectando…':'';pantalla();hud();teclas();envia();
  if(!AUTO&&raw<.5){fa+=raw;fn++;if(fa>2){if(fn/fa<42&&q<4){if(++slow>=2){q++;slow=0;if(q==4)sun.castShadow=false;else size()}}else slow=0;fa=fn=0}}
  const br=calm?0:Math.sin(t*.8);shake=Math.max(0,shake-dt*.7);const sk=calm?0:shake;world.position.y=br*.16;world.rotation.z=Math.sin(t*19)*.022*sk;world.rotation.x=Math.sin(t*15)*.016*sk;
- if(world.visible&&MAPA=='taller')mueveTaller(dt);if(world.visible){head.rotation.z=br*.018+sk*.05;wheel.rotation.z=t*.16;cabins.forEach(c=>{const a=c.a+wheel.rotation.z;c.position.set(wheel.position.x+Math.cos(a)*3.4,wheel.position.y+Math.sin(a)*3.4,wheel.position.z);c.rotation.z=Math.sin(t*1.4+c.a)*.08})}
+ if(world.visible)crecenCaras(dt);if(world.visible&&MAPA=='taller')mueveTaller(dt);if(world.visible){head.rotation.z=br*.018+sk*.05;wheel.rotation.z=t*.16;cabins.forEach(c=>{const a=c.a+wheel.rotation.z;c.position.set(wheel.position.x+Math.cos(a)*3.4,wheel.position.y+Math.sin(a)*3.4,wheel.position.z);c.rotation.z=Math.sin(t*1.4+c.a)*.08})}
  fl.position.y=Math.sin(t*.25)*1.6;fl.rotation.y=calm?0:t*.006;runConf(dt);verGiro(dt);
  if(view=='turno'||view=='viaje'){const g=WHO[foc].g.position;if(view=='viaje')W.t.copy(g);else W.t.set(g.x,H(g.x,g.z)+(innerWidth<innerHeight?.7:1),g.z)}if(snapF){snapF=0;snap()}
  const k=1-Math.exp(-dt*4.5);C.y+=(W.y-C.y)*k;C.p+=(W.p-C.p)*k;C.d+=(W.d-C.d)*k;C.t.lerp(W.t,k);
  cam.position.set(C.t.x+C.d*Math.sin(C.y)*Math.cos(C.p),C.t.y+C.d*Math.sin(C.p),C.t.z+C.d*Math.cos(C.y)*Math.cos(C.p));cam.lookAt(C.t);runPops(dt);music();R.render(S_,cam)}
-size();if(AUTO){/* prueba rápida: solo bots, sin dibujar */self='auto';if(location.hash.includes('taller'))ponMapa('taller');jugar();(async()=>{for(;;){for(let i=0;i<4000;i++){me=-1;update(1/30);for(let j=0;j<9;j++)await null}await duerme(0)}})()}else{inicio();requestAnimationFrame(loopF)}
+size();if(AUTO){/* prueba rápida: solo bots, sin dibujar */self='auto';if(location.hash.includes('taller'))ponMapa('taller');jugar();(async()=>{for(;;){for(let i=0;i<4000;i++){me=-1;update(1/30);for(let j=0;j<9;j++)await null}await duerme(0)}})()}else{inicio();requestAnimationFrame(loopF);setTimeout(precarga,2500)}

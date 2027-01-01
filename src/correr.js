@@ -12,7 +12,7 @@ function escena(m){cur=m;inBoard=false;WHO.forEach(w=>arena.add(w.g));limpia();a
 const TXT=MINIS.map(m=>({n:m.n,r:m.r,c:m.c}));let miniN=0;
 const PRIZE=[10,6,4,2];
 async function runMini(m){miniN++;m.on=false;m.t=0;escena(m);m.init();m.post&&m.post();keys(null);big('');msg('');hud();
- await pideTodos('regla',[MINIS.indexOf(m)],15);
+ await cargar(MINIS.indexOf(m),3.2);await pideTodos('regla',[MINIS.indexOf(m)],15);
  for(const s of['3','2','1']){big(s);say('tick');await wait(.6)}big('¡Ya!');say('go');ev('ya');IN.forEach(x=>{x.goal=null;x.tap=0;x.hold=false});msg(TXT[MINIS.indexOf(m)].r);m.init();
  if(!['papel','segundos'].includes(m.k))wait(.5).then(()=>{if(bigS[0]=='¡Ya!')big('')});
  await new Promise(r=>{m.fin=r;m.on=true});m.end&&m.end();

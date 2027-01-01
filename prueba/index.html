@@ -390,23 +390,47 @@ function noAlcanza(c,n){const e=$('av');e.className='ch';e.style.setProperty('--
 
 /* ---------- sonido hecho con código ---------- */
 let ac=null,bus,mute=false;
-const despierta=()=>{if(ac&&ac.state!='running'&&!document.hidden)ac.resume().catch(()=>{})};
-function enciende(){if(!ac){try{/* más margen que 'interactive': así el audio no se corta cuando el teléfono está dibujando mucho */ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});bus=ac.createGain();bus.gain.value=mute?0:.5;bus.connect(ac.destination);ac.onstatechange=()=>setTimeout(despierta,60)}catch(e){}}despierta()}
-for(const k of['pointerdown','pointerup','touchend'])addEventListener(k,enciende,true);document.addEventListener('visibilitychange',()=>setTimeout(despierta,120));
-function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
-function sfx(k){if(!ac)return;const n=ac.currentTime,q=(a,d,ty,v,g=.07)=>a.forEach((f,i)=>note(f,d,ty,v,n+i*g));
+/* iPhone: la música va en un <audio> normal (ahí Web Audio se iba y volvía solo, y se callaba en modo silencio). Los efectos siguen en Web Audio */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+let disco=null,sinDisco=!IOS;
+/* registro para revisar el sonido en un teléfono real: se abre agregando ?sonido al enlace */
+const DIAG=/[?&]sonido/.test(location.search),dia=[],dt0=performance.now();let diaE=null;
+function apunta(t){if(!DIAG)return;dia.push(((performance.now()-dt0)/1000).toFixed(1)+' s  '+t);if(dia.length>16)dia.shift();if(!diaE){diaE=document.createElement('pre');diaE.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px 8px;background:#000c;color:#9f9;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap;max-width:80vw;border-radius:8px';document.body.append(diaE)}diaE.textContent=dia.join('\n')}
+const gira=()=>{if(disco&&!sinDisco&&suena&&disco.paused&&!document.hidden)disco.play().catch(e=>apunta('música no arranca: '+e.name))};
+const despierta=()=>{if(document.hidden)return;if(ac&&ac.state!='running')ac.resume().catch(()=>{});gira()};
+function calla(){if(ac&&ac.state=='running')ac.suspend().catch(()=>{});if(disco)disco.pause()}
+function enciende(){if(!ac){try{
+ /* 'playback': suena aunque el iPhone tenga puesto el modo silencio */
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}apunta('sesión: '+(navigator.audioSession?navigator.audioSession.type:'no disponible'));
+ /* más margen que 'interactive': así el audio no se corta cuando el teléfono está dibujando mucho */ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});bus=ac.createGain();bus.gain.value=mute?0:.5;bus.connect(ac.destination);ac.onstatechange=()=>{apunta('efectos: '+ac.state);setTimeout(despierta,60)};
+ if(!sinDisco){disco=new Audio();disco.loop=true;disco.muted=mute;disco.setAttribute('playsinline','');disco.onerror=()=>{apunta('música: error');sinDisco=true;suena=''};for(const k of['playing','pause','waiting','stalled'])disco.addEventListener(k,()=>apunta('música: '+k));pon_disco(cur?'mini':'mapa')}
+ setInterval(vigila,1000)}catch(e){}}despierta()}
+/* si el audio dice que suena pero su reloj no avanza, se reinicia */
+let relojA=-1,relojD=-1;function vigila(){if(document.hidden||!ac){relojA=relojD=-1;return}
+ if(ac.state=='running'){if(ac.currentTime==relojA){apunta('efectos congelados: se reinician');ac.suspend().then(()=>ac.resume()).catch(()=>{})}relojA=ac.currentTime}else{relojA=-1;despierta()}
+ if(disco&&!sinDisco){if(!disco.paused&&disco.readyState>2&&disco.currentTime==relojD){apunta('música congelada: se reinicia');disco.pause()}relojD=disco.paused?-1:disco.currentTime;gira()}}
+for(const k of['pointerdown','pointerup','touchend'])addEventListener(k,enciende,true);
+/* al minimizar o cambiar de app, silencio; al volver, sigue */
+document.addEventListener('visibilitychange',()=>{apunta(document.hidden?'— oculto —':'— visible —');if(document.hidden)calla();else setTimeout(despierta,120)});addEventListener('pagehide',calla);addEventListener('pageshow',()=>setTimeout(despierta,120));
+function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1||document.hidden)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
+function sfx(k){if(!ac||document.hidden)return;const n=ac.currentTime,q=(a,d,ty,v,g=.07)=>a.forEach((f,i)=>note(f,d,ty,v,n+i*g));
  ({carga:()=>q([392,523,659],.2,'sine',.2,.09),no:()=>q([330,262],.16,'triangle',.28,.1),tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),tubo:()=>{note(220,1.7,'sine',.2,n,880);note(110,1.7,'triangle',.12,n,440)},zas:()=>{for(let i=0;i<7;i++)note(900-i*90,.05,'sawtooth',.12,n+i*.05,120)},jala:()=>{note(70,1.5,'sawtooth',.11,n,190);note(300,1.4,'sine',.07,n,900)},sopla:()=>{note(190,1.5,'sawtooth',.12,n,55);note(800,1.3,'sine',.08,n,220)},snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
 /* melodía propia en bucle, tipo marimba */
 const MEL=[9,0,7,0,5,7,0,2, 4,0,5,0,7,0,0,0, 9,0,12,0,9,7,0,5, 7,0,4,0,5,0,0,0, 10,0,9,0,7,9,0,5, 4,0,2,0,4,5,0,0, 7,7,0,5,4,0,2,0, 5,0,9,0,5,0,0,0],BAS=[5,0,2,10,10,0,0,5];
 /* La vuelta completa se calcula una sola vez y el audio la repite por su cuenta: no depende de los cuadros del juego */
 const pistas={};let suena='',fuente=null;
-function pista(st){const sr=ac.sampleRate,L=Math.round(64*st*sr),b=ac.createBuffer(1,L,sr),o=b.getChannelData(0),n=(at,f,d,v,on)=>{const s0=Math.round(at*sr),l=Math.round((d+.02)*sr);for(let i=0;i<l;i++){const q=i/sr,e=q<.008?q/.008*v:q<d?v*Math.pow(.0008/v,(q-.008)/(d-.008)):.0008*(1-(q-d)/.02),p=f*q%1;o[(s0+i)%L]+=e*(on==1?Math.sin(p*2*PI):on==2?(p<.5?1:-1):1-4*Math.abs((p+.25)%1-.5))}};
+function pista(st,sr){const L=Math.round(64*st*sr),o=new Float32Array(L),n=(at,f,d,v,on)=>{const s0=Math.round(at*sr),l=Math.round((d+.02)*sr);for(let i=0;i<l;i++){const q=i/sr,e=q<.008?q/.008*v:q<d?v*Math.pow(.0008/v,(q-.008)/(d-.008)):.0008*(1-(q-d)/.02),p=f*q%1;o[(s0+i)%L]+=e*(on==1?Math.sin(p*2*PI):on==2?(p<.5?1:-1):1-4*Math.abs((p+.25)%1-.5))}};
  for(let i=0;i<64;i++){const m=MEL[i],k=BAS[i>>3],a=i*st;if(m)n(a,261.6*2**(m/12),.24,.11,0);if(i%4==0)n(a,65.4*2**(k/12)*(i%8?1.5:1),.3,.22,1);if(i%4==2)n(a,2400,.03,.012,2)}
  /* fondo suave que nunca se calla: antes la melodía dejaba huecos de medio segundo en silencio */
- const C=8*st,F=Math.min(.35,C/4);for(let k=0;k<8;k++){const r=BAS[k],ter=r==2?3:4;for(const[h,v]of[[0,.034],[ter,.026],[7,.026],[12,.016]]){const f=130.8*2**((r+h)/12),l=Math.round((C+F)*sr),s0=Math.round(k*C*sr);for(let i=0;i<l;i++){const q=i/sr,e=Math.min(1,q/F,(C+F-q)/F);o[(s0+i)%L]+=v*e*Math.sin(f*q*2*PI)*(1+.18*Math.sin(q*5))}}}return b}
-function music(){if(!ac||ac.state!='running'||TURBO>1)return;const k=cur?'mini':'mapa';if(suena==k)return;suena=k;const g=ac.createGain(),f=ac.createBufferSource(),n=ac.currentTime;f.buffer=pistas[k]||=pista(k=='mini'?.155:.19);f.loop=true;f.connect(g).connect(bus);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(1,n+.25);f.start();
+ const C=8*st,F=Math.min(.35,C/4);for(let k=0;k<8;k++){const r=BAS[k],ter=r==2?3:4;for(const[h,v]of[[0,.034],[ter,.026],[7,.026],[12,.016]]){const f=130.8*2**((r+h)/12),l=Math.round((C+F)*sr),s0=Math.round(k*C*sr);for(let i=0;i<l;i++){const q=i/sr,e=Math.min(1,q/F,(C+F-q)/F);o[(s0+i)%L]+=v*e*Math.sin(f*q*2*PI)*(1+.18*Math.sin(q*5))}}}return o}
+/* la vuelta como archivo de sonido, repetida muchas veces seguidas para que casi nunca llegue al corte del final */
+const discos={};function graba(k){if(discos[k])return discos[k];const sr=22050,o=pista(k=='mini'?.155:.19,sr),N=k=='mini'?9:20,d=new Int16Array(o.length),h=new DataView(new ArrayBuffer(44)),t=(p,x)=>[...x].forEach((c,i)=>h.setUint8(p+i,c.charCodeAt(0))),B=d.length*2*N;for(let i=0;i<d.length;i++)d[i]=Math.max(-1,Math.min(1,o[i]*.5))*32767;
+ t(0,'RIFF');h.setUint32(4,36+B,true);t(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);t(36,'data');h.setUint32(40,B,true);return discos[k]=URL.createObjectURL(new Blob([h,...Array(N).fill(d)],{type:'audio/wav'}))}
+function pon_disco(k){suena=k;relojD=-1;disco.src=graba(k);gira()}
+if(IOS)setTimeout(()=>{graba('mapa');setTimeout(()=>graba('mini'),600)},900);
+function music(){if(!ac||TURBO>1)return;const k=cur?'mini':'mapa';if(suena==k)return;if(!sinDisco){if(!document.hidden)pon_disco(k);return}if(ac.state!='running')return;suena=k;const g=ac.createGain(),f=ac.createBufferSource(),n=ac.currentTime;if(!pistas[k]){const o=pista(k=='mini'?.155:.19,ac.sampleRate);(pistas[k]=ac.createBuffer(1,o.length,ac.sampleRate)).getChannelData(0).set(o)}f.buffer=pistas[k];f.loop=true;f.connect(g).connect(bus);g.gain.setValueAtTime(.0001,n);g.gain.linearRampToValueAtTime(1,n+.25);f.start();
  if(fuente){const[a,b]=fuente;b.gain.cancelScheduledValues(n);b.gain.setValueAtTime(1,n);b.gain.linearRampToValueAtTime(0,n+.25);a.stop(n+.3)}fuente=[f,g]}
-$('snd').onclick=()=>{mute=!mute;$('snd').textContent='Sonido: '+(mute?'no':'sí');if(ac)bus.gain.value=mute?0:.5};
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent='Sonido: '+(mute?'no':'sí');if(ac)bus.gain.value=mute?0:.5;if(disco)disco.muted=mute};
 
 /* ---------- marcador ---------- */
 const ITEMS={doble:{n:'Doble perinola',i:'✌️',p:5,d:'Giras dos veces y sumas.'},magica:{n:'Perinola mágica',i:'🎯',p:8,d:'Eliges tu número del 1 al 6.'},iman:{n:'Imán',i:'🧲',p:7,d:'Quitas 5 monedas al rival más rico.'},candado:{n:'Candado',i:'🔒',p:6,d:'Nadie te quita faroles hasta tu próximo turno.'}};

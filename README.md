@@ -14,6 +14,7 @@ Se edita en `src/` y se une con `python3 armar.py`, que genera `index.html`.
 |---|---|
 | `mundo.js` | Primer mapa y personajes |
 | `mapa2.js` | Lista de mapas y el taller de Jack |
+| `caras.js` | Retratos, caras en los faroles, objetos de la tienda y pantallas de carga (fotos en `fotos/`) |
 | `taller.js` | Reglas y 3 minijuegos del taller |
 | `motor.js` | Cámara, sonido, controles y marcador |
 | `minijuegos.js` | Los primeros 13 minijuegos |
