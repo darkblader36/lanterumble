@@ -42,23 +42,24 @@ function coins(w,n){const o=w.coins;w.coins=Math.max(0,w.coins+n);n=w.coins-o;if
 
 /* ---------- cámara ---------- */
 const C={y:0,p:0,d:1,t:V(0,0,0)},W={y:.6,p:.5,d:1,t:V(0,0,0)};let base=30;
-/* en el turno la cámara mira desde afuera del camino, un poco de lado para librar los postes */
-const yaw=()=>{const p=WHO[foc].g.position,y0=Math.atan2(p.x,p.z*1.5),libre=y=>LAMPS.every(i=>{const q=lampOf[i].m.position,x=q.x-p.x,z=q.z-p.z,a=x*Math.sin(y)+z*Math.cos(y);return a<.3||a>9||Math.abs(x*Math.cos(y)-z*Math.sin(y))>1.25}),y=y0+([.5,-.5,.85,-.85,1.2,-1.2].find(d=>libre(y0+d))??.5);return C.y+Math.atan2(Math.sin(y-C.y),Math.cos(y-C.y))};
+/* ángulo de cámara por casilla: salió de medir cuál deja a la vista la propia y las siguientes, sin nada enfrente */
+const yaw=()=>{const y=MAPAS[MAPA].ang[WHO[foc].at]*PI/12;return C.y+Math.atan2(Math.sin(y-C.y),Math.cos(y-C.y))};
 function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
- mapa:tall?[.98,.66,94,V(6,-3.5,0)]:[.72,.56,Math.max(56,64/Math.min(1.5,a)),V(4,-2,0)],
+ mapa:tall?[1,1.1,92,V(3.5,-1,0)]:[.9,1.1,Math.max(56,66/Math.min(1.5,a)),V(1.5,0,0)],
  turno:tall?[yaw(),.84,16.5,V(0,1.1,0)]:[yaw(),.66,12.5,V(0,.9,0)],
  viaje:tall?[C.y,.5,36,V(0,1,0)]:[C.y,.42,27,V(0,1,0)],
  gente:tall?[0,.27,Math.min(21,9/a),V(0,1.1,0)]:[0,.13,11,V(0,1.1,0)],
+ final:tall?[0,.2,Math.min(24,10.4/a),V(0,1.55,0)]:[0,.13,13,V(0,1.5,0)],
  mini:tall?[0,.78,Math.min(34,15/a),V(0,.2,0)]:[0,.68,18,V(0,0,0)],
  linea:tall?[0,.14,Math.min(32,12.6/a),V(0,2,0)]:[0,.1,14,V(0,1.9,0)],
  alto:tall?[0,.1,Math.min(38,14.6/a),V(0,2.9,0)]:[0,.08,19,V(0,3.1,0)],
  cara:tall?[0,.5,Math.min(34,15/a),V(0,1,-2)]:[0,.4,19,V(0,1.3,-2)]}[view];
  [W.y,W.p,W.d]=f;W.t.copy(f[3]);base=W.d;size()}
 const snap=()=>{C.y=W.y;C.p=W.p;C.d=W.d;C.t.copy(W.t)};
-function look(v,cut){const b=v=='mapa'||v=='turno'||v=='viaje';view=v;world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
+function look(v,cut){const b=v=='mapa'||v=='turno'||v=='viaje';view=v;document.body.classList.toggle('fin',v=='final');world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
 /* calidad automática: si el teléfono va lento, baja la resolución y luego las sombras */
 let q=0;const QR=[2,1.5,1.15,1];
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.12:view=='gente'?(inBoard===null?.27:.16):.07):h*.05;cam.setViewOffset(w,h,0,o,w,h);cam.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.025:view=='final'?.2:view=='gente'?(inBoard===null?.27:.16):.07):h*.05;cam.setViewOffset(w,h,view=='final'&&w>=h?w*.25:0,o,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',frame);
 
 /* ---------- dedos ---------- */
@@ -81,7 +82,7 @@ function go(w,a,sp,dt){const p=w.g.position,x=a.x-p.x,z=a.z-p.z,l=Math.hypot(x,z
 function apart(m){WHO.forEach((w,i)=>{for(let j=i+1;j<4;j++){const o=WHO[j];if(w.dead||o.dead)continue;const x=o.g.position.x-w.g.position.x,z=o.g.position.z-w.g.position.z,l=Math.hypot(x,z)||.01;if(l<m){const s=(m-l)/2;w.g.position.x-=x/l*s;w.g.position.z-=z/l*s;o.g.position.x+=x/l*s;o.g.position.z+=z/l*s}}})}
 function rimClamp(p,r){const l=Math.hypot(p.x,p.z);if(l>r){p.x*=r/l;p.z*=r/l}}
 function pose(w,i,dt){w.run+=((w.mv?1:0)-w.run)*Math.min(1,dt*10);const r=w.run,s=t*(r>.1?13:2.6)+i*1.7,b=Math.sin(s),up=w.up||0;w.feet.forEach((f,j)=>{const q=j?-1:1;f.position.z=.03+r*b*.26*q;f.position.y=.12+r*Math.max(0,Math.cos(s)*q)*.17});
- w.hands.forEach((h,j)=>{h.rotation.x=r*b*.9*(j?-1:1);h.rotation.z=h.e*(up*2.1+(r>.1?0:.06+b*.06))});w.he.position.y=1.38+(r>.1?0:b*.02);w.he.rotation.z=r>.1?0:Math.sin(t*1.3+i)*.05;w.up=Math.max(0,up-dt*2);
+ w.hands.forEach((h,j)=>{h.rotation.x=r*b*.9*(j?-1:1);const a=Math.min(1,up),o=w.win>0?Math.sin(t*11+j*1.5)*.16:0;h.rotation.z=h.e*(a*(1.62+o)+(r>.1?0:.06+b*.06));h.position.set(h.e*(.27+a*.1),.76+a*.06,.02+a*.2);h.scale.setScalar(1+a*.5)});w.he.position.y=1.38+(r>.1?0:b*.02);w.he.rotation.z=r>.1?0:Math.sin(t*1.3+i)*.05;w.up=Math.max(0,up-dt*2);
  if(w.win>0){w.win-=dt;w.up=1;w.in_.position.y=Math.abs(Math.sin(t*8))*.6}else if(!w.jy)w.in_.position.y=0;
  w.blink-=dt;const m=w.paint[w.blink<.13?1:0];if(w.f.material.map!=m)w.f.material.map=m;if(w.blink<0)w.blink=2+Math.random()*3}
 

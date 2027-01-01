@@ -85,7 +85,7 @@ function carga(c){ponMapa(MAPK[c[11]|0]);G={r:+c[0],ph:+c[1],k:+c[2],ord:c[3].ma
  WHO.forEach((w,i)=>{const p=c[10][i];w.at=+p[0]%N;w.coins=+p[1];w.lock=!!p[2];w.idle=+p[3];w.items=p.slice(4).map(k=>IK[k]).filter(Boolean)});cuentaFaroles()}
 const bolsas={};/* los minijuegos no se repiten hasta que salieron todos, aunque empiece otra partida */
 const nuevaBolsa=()=>mezcla(MINIS.map((m,i)=>!m.map||m.map==MAPA?i:-1).filter(i=>i>=0));
-const ronda=()=>$('rd').textContent=`Ronda ${G.r} de ${ROUNDS}`;
+const ronda=()=>$('rd').textContent=`Ronda ${Math.min(G.r,ROUNDS)} de ${ROUNDS}`;
 async function partida(ck){barajando=0;if(ck)carga(ck);else carga([1,0,0,[0,1,2,3],bolsas[MAPA]?.length?bolsas[MAPA]:nuevaBolsa(),[],ROUNDS,lvl,SEQ0,LAMPS.map(()=>-1),MAPAS[MAPA].ini.map(a=>[a,10,0,0]),MAPK.indexOf(MAPA)]);
  cur=null;limpia();props();keys(null);stand.visible=conf.visible=false;giro=0;big('');msg('');hudS='';toBoard('mapa');
  for(;;){guarda();bolsas[MAPA]=G.bag;ronda();const ph=PH[G.ph];
@@ -94,6 +94,6 @@ async function partida(ck){barajando=0;if(ck)carga(ck);else carga([1,0,0,[0,1,2,
   else if(ph=='mini'){if(!G.bag.length)G.bag=nuevaBolsa();const k=G.bag.pop(),[ord,pl]=await runMini(MINIS[k]);G.ord=ord;G.k=0;G.ph=3;toBoard('mapa');msg('Premios del minijuego');WHO.forEach(w=>coins(w,PRIZE[pl[w.id]]));await wait(1.6)}
   else if(ph=='turno'){await turno(G.ord[G.k]);if(++G.k>3){G.k=0;const b=best();look('mapa');msg(G.r>=ROUNDS?'¡Terminó la última ronda!':b[0].lamps==b[1].lamps?`Van empatados con ${b[0].lamps} faroles.`:`${b[0].n} va ganando con ${b[0].lamps} ${b[0].lamps==1?'farol':'faroles'}.`);await wait(2.4);G.ph=++G.r>ROUNDS?4:1}}
   else return final()}}
-async function final(){G.r=ROUNDS;const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));LOG&&LOG.push(['final',o.map(w=>`${w.n} ${w.lamps}f ${w.coins}m`).join(', '),'t'+Math.round(t)]);
- inBoard=false;props();WHO.forEach(w=>{arena.add(w.g);w.g.scale.setScalar(1);w.mv=0;w.lock=false});o.forEach((w,i)=>{w.g.position.set(...[[0,1.13,-1.5],[-1.45,.03,1],[1.45,.03,1],[0,.03,1.9]][i]);w.g.rotation.y=0;w.win=i?0:9999});stand.visible=conf.visible=true;look('gente',true);say('win');big(win.length>1?'¡Empate!':`¡Gana ${o[0].n}!`);msg('El festival quedó iluminado.');await wait(3);big('');
+async function final(){G.r=ROUNDS;ronda();const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));LOG&&LOG.push(['final',o.map(w=>`${w.n} ${w.lamps}f ${w.coins}m`).join(', '),'t'+Math.round(t)]);
+ inBoard=false;props();WHO.forEach(w=>{arena.add(w.g);w.g.scale.setScalar(1);w.mv=0;w.lock=false});o.forEach((w,i)=>{w.g.position.set(...[[0,1.13,-1.5],[-1.45,.03,1],[1.45,.03,1],[0,.03,1.9]][i]);w.g.rotation.y=0;w.win=i?0:9999});stand.visible=conf.visible=true;look('final',true);say('win');big(win.length>1?'¡Empate!':`¡Gana ${o[0].n}!`);msg('El festival quedó iluminado.');await wait(3);big('');
  await pideTodos('final',[],25);WHO.forEach(w=>w.win=0);conf.visible=false}

@@ -8,7 +8,7 @@ const conPlazo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined
 const dirige=()=>{let b=null;if(room)for(const p of room.peers()){const h=p.presence.h;if(h&&Number.isFinite(h.ep)&&p.peer!=self&&(!b||h.ep>b.presence.h.ep||(h.ep==b.presence.h.ep&&p.peer<b.peer)))b=p}return b};
 async function entra(c,crear){const api=await conPlazo(lib,9000);if(!api)throw WEB?'No se pudo conectar. Revisa tu internet e inténtalo otra vez.':'No se pudo conectar. Abre el juego con tu sesión de Claude iniciada e inténtalo otra vez.';
  if(c.length!=4)throw'El código tiene 4 letras o números.';
- const r=await conPlazo(api.join('lante3-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
+ const r=await conPlazo(api.join('lante4-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
  let yo;for(let i=0;i<60&&!yo;i++){yo=r.peers().find(p=>p.sameTab);if(!yo)await duerme(100)}if(!yo){r.leave();throw'No hay conexión con la sala. Inténtalo otra vez.'}
  room=r;self=yo.peer;code=c;online=true;S=null;lastEv=0;miniVisto=-1;recvAt=now();want=[0,-1];vistoW={};sent={};asiento=-1;gapAt=0;okDesde=now();HUM.fill(null);LAG.fill(0);
  r.onPeers(()=>{},()=>{room=null;if(modo!='inicio'){if(host){WHO.forEach((w,i)=>{if(HUM[i]&&HUM[i]!=self)HUM[i]=null});online=false}else salir('Se perdió la conexión con la sala.')}});
@@ -21,7 +21,7 @@ function estado(){const m=cur;return{ep:epoch,n:++sn,ph:modo,v:view,f:foc,hm:HUM
  mi:m?[miniN,MINIS.indexOf(m),m.on?1:0]:0,c:WHO.map(w=>{const p=w.g.position;return[I(p.x),I(p.y),I(p.z),I(ang(w.g.rotation.y)),I(w.in_.position.y),(w.mv?1:0)|(w.g.visible?2:0)|(w.dead?4:0),I(w.up||0,10),I(w.in_.rotation.x,10)]}),
  o:m&&m.objs?m.objs().flatMap(o=>[I(o.position.x),I(o.position.y),I(o.position.z),I(ang(o.rotation.y)),I(o.scale.x)]):0,s:m&&m.st?m.st():0,
  p:WHO.map(w=>[w.coins,w.lock?1:0,m?w.lb||'':'',w.at,...w.items.map(k=>IK.indexOf(k))]),L:LAMPS.map(i=>lampOf[i].own),q:PQ.map(q=>q&&[q.id,q.k,q.p,Math.max(0,Math.ceil(q.l))]),
- mp:MAPK.indexOf(MAPA),sq:seq.join(''),ba:barajando,ms:msgS,bg:bigS,rd:G?G.r:0,ky:KY,ev:evs,gi:giro,pd:conf.visible?1:0,ck:modo=='juego'?CK:0}}
+ mp:MAPK.indexOf(MAPA),sq:seq.join(''),ba:barajando,ms:msgS,bg:bigS,rd:G?Math.min(G.r,ROUNDS):0,ky:KY,ev:evs,gi:giro,pd:conf.visible?1:0,ck:modo=='juego'?CK:0}}
 /* ---------- quien dirige escucha a los demás ---------- */
 function atiende(){const otro=dirige();if(otro){const e=otro.presence.h.ep;if(e>epoch||(e==epoch&&otro.peer<self)){/* alguien tomó el relevo mientras no estábamos */asiento=HUM.indexOf(self);para();host=false;S=null;miniVisto=-1;want=[want[0]+1,asiento];room.presence({h:null}).catch(()=>{});return}}
  const T0=now(),ps=new Map(room.peers().map(p=>[p.peer,p]));
@@ -60,7 +60,7 @@ function aplica(s,nuevo){HUM.forEach((_,i)=>{HUM[i]=typeof s.hm[i]=='string'?s.h
  if(!s.ba&&!barajando&&s.sq!=seq.join(''))String(s.sq).split('').forEach((k,i)=>{if(i<N&&KIND[k]&&seq[i]!=k)setKind(i,k)});
  if(s.mi&&MINIS[s.mi[1]]){if(s.mi[0]!=miniVisto){miniVisto=s.mi[0];escena(MINIS[s.mi[1]]);inp.goal=null;inp.tap=0;cur.pr=null;cur.a=0;cur.ls='';if(cur.k=='papel')pad.forEach(q=>q.k=-1);view=s.v;salta=1}}
  else if(cur||salta){cur=null;salta=0;limpia();props()}
- if(!cur&&view!=s.v&&['mapa','turno','gente','viaje'].includes(s.v)){const b=s.v!='gente',mismo=(view=='turno'&&s.v!='gente')||view=='viaje';WHO.forEach((w,i)=>{(b?world:arena).add(w.g);w.g.scale.setScalar(b?.94:1);w.g.position.set(s.c[i][0]/100,s.c[i][1]/100,s.c[i][2]/100);w.in_.position.y=0;w.in_.rotation.x=0});inBoard=b;look(s.v,!mismo)}
+ if(!cur&&view!=s.v&&['mapa','turno','gente','viaje','final'].includes(s.v)){const b=s.v!='gente'&&s.v!='final',mismo=(view=='turno'&&b)||view=='viaje';WHO.forEach((w,i)=>{(b?world:arena).add(w.g);w.g.scale.setScalar(b?.94:1);w.g.position.set(s.c[i][0]/100,s.c[i][1]/100,s.c[i][2]/100);w.in_.position.y=0;w.in_.rotation.x=0});inBoard=b;look(s.v,!mismo)}
  else if(!cur&&view=='turno'&&focV!=foc){inBoard=true;frame();W.y=yaw();snapF=1}focV=foc;
  if(view=='turno')W.y=yaw();
  stand.visible=conf.visible=!!s.pd;msg(String(s.ms).slice(0,140));const[a,c]=s.bg;if(a!=bigS[0])big(String(a).slice(0,24),String(c));$('rd').textContent=`Ronda ${+s.rd} de ${ROUNDS}`;
