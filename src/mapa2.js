@@ -1,9 +1,10 @@
 /* ================= mapas ================= */
-const MAPAS={abuelo:{n:'el lomo del abuelo',t:'El lomo del abuelo',d:'Las casillas cambian',c:'#c93a72',tip:'El abuelo duerme… casi siempre.',ini:[1,9,17,29],ang:[21,20,19,20,22,0,2,4,6,6,5,5,6,8,9,8,8,7,6,6,5,5,4,3,2,1,0,1,2,3,3,2,1,1,1,23],g:M1,H:H1,spots,tiles,lampOf,road,seq0:seq.join('')},
- taller:{n:'el taller de Jack',t:'El taller de Jack',d:'Tubos que te llevan',c:'#1f6fb8',tip:'Si caes en una casilla de tubo, viajas al otro extremo. ¡Y cuidado con las averías!',ini:[1,9,18,26],ang:[11,11,9,8,7,7,8,8,8,8,6,5,4,1,1,1,1,1,0,23,22,22,21,20,19,19,19,18,17,17,15,14,15,12,11,11]}},MAPK=Object.keys(MAPAS);
+const MAPAS={abuelo:{n:'el lomo del abuelo',t:'El lomo del abuelo',d:'Las casillas cambian',c:'#c93a72',tip:'El abuelo duerme… casi siempre.',ini:[1,9,17,29],cielo:[0,'#8a5cc0','#ffffff','#bdb8ff','#b0589c'],ang:[21,20,19,20,22,0,2,4,6,6,5,5,6,8,9,8,8,7,6,6,5,5,4,3,2,1,0,1,2,3,3,2,1,1,1,23],g:M1,H:H1,spots,tiles,lampOf,road,seq0:seq.join('')},
+ taller:{n:'el taller de Jack',t:'El taller de Jack',d:'Tubos que te llevan',c:'#1f6fb8',tip:'Si caes en una casilla de tubo, viajas al otro extremo. ¡Y cuidado con las averías!',ini:[1,9,18,26],ang:[11,11,9,8,7,7,8,8,8,8,6,5,4,1,1,1,1,1,0,23,22,22,21,20,19,19,19,18,17,17,15,14,15,12,11,11],cielo:[1,'#4a7fa8','#9fe0ee','#a9ccff','#4a6aa8'],haz:()=>hazTaller()},
+ mapo:{n:'el bosque de Mapo',t:'El bosque de Mapo',d:'Un tesoro escondido',c:'#d9571a',tip:'Las monedas que se lleva el viento van al escondite. ¡Quien caiga en la casilla anaranjada se las lleva todas!',ini:[1,9,18,27],ang:[11,8,7,7,7,7,6,6,6,7,7,7,6,4,3,2,2,2,1,0,22,21,20,20,20,19,18,18,18,18,18,17,16,15,13,12],cielo:[2,'#a8603c','#ffdcc0','#ffd9b0','#8a5a3a'],haz:()=>hazBosque()}},MAPK=Object.keys(MAPAS);
 let MAPA='abuelo',SEQ0=MAPAS.abuelo.seq0;
-function ponMapa(k){const m=MAPAS[k];if(!m||k==MAPA)return;if(!m.g)Object.assign(m,hazTaller());MAPAS[MAPA].seq=seq;MAPA=k;for(const q of MAPK)if(MAPAS[q].g)MAPAS[q].g.visible=q==k;({H,spots,tiles,lampOf}=m);SEQ0=m.seq0;seq=m.seq||m.seq0.split('');
- const b=k=='taller';sky.material.uniforms.n.value=b?1:0;S_.fog.color.set(b?'#4a7fa8':'#8a5cc0');clouds.material.color.set(b?'#9fe0ee':'#ffffff');hemi.color.set(b?'#a9ccff':'#bdb8ff');hemi.groundColor.set(b?'#4a6aa8':'#b0589c')}
+function ponMapa(k){const m=MAPAS[k];if(!m||k==MAPA)return;if(!m.g)Object.assign(m,m.haz());MAPAS[MAPA].seq=seq;MAPA=k;for(const q of MAPK)if(MAPAS[q].g)MAPAS[q].g.visible=q==k;({H,spots,tiles,lampOf}=m);SEQ0=m.seq0;seq=m.seq||m.seq0.split('');
+ const c=m.cielo;sky.material.uniforms.n.value=c[0];S_.fog.color.set(c[1]);clouds.material.color.set(c[2]);hemi.color.set(c[3]);hemi.groundColor.set(c[4])}
 
 /* ---------- El taller de Jack: un banco de trabajo gigante con dos niveles ---------- */
 let TU=null;

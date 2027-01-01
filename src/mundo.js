@@ -34,7 +34,7 @@ function glows(list,size,op=.6){const g=new T.BufferGeometry(),p=[],c=[];for(con
 
 /* ---------- cielo, luna y mar de nubes ---------- */
 const sky=new T.Mesh(new T.SphereGeometry(200,24,16),new T.ShaderMaterial({uniforms:{n:{value:0}},side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'varying vec3 v;uniform float n;void main(){float h=v.y;vec3 a=vec3(.96,.5,.56),b=vec3(.6,.3,.66),c=vec3(.2,.15,.47),d=vec3(.07,.08,.27);vec3 k=mix(a,b,smoothstep(-.12,.1,h));k=mix(vec3(.42,.3,.68),k,smoothstep(-.22,-.04,h));k=mix(k,c,smoothstep(.06,.38,h));k=mix(k,d,smoothstep(.35,.9,h));k=mix(k,k*vec3(.4,1.02,.92)+vec3(.0,.02,.03),n);gl_FragColor=vec4(k,1.);}'}));S_.add(sky);
+ fragmentShader:'varying vec3 v;uniform float n;void main(){float h=v.y;vec3 a=vec3(.96,.5,.56),b=vec3(.6,.3,.66),c=vec3(.2,.15,.47),d=vec3(.07,.08,.27);vec3 k=mix(a,b,smoothstep(-.12,.1,h));k=mix(vec3(.42,.3,.68),k,smoothstep(-.22,-.04,h));k=mix(k,c,smoothstep(.06,.38,h));k=mix(k,d,smoothstep(.35,.9,h));if(n>1.5)k=mix(k*vec3(1.02,.74,.5),vec3(.16,.1,.16),smoothstep(.3,.9,h)*.55);else k=mix(k,k*vec3(.4,1.02,.92)+vec3(.0,.02,.03),n);gl_FragColor=vec4(k,1.);}'}));S_.add(sky);
 {const l=[];for(let i=0;i<220;i++){const a=rnd()*2*PI,y=.2+rnd()*.8,r=Math.sqrt(1-Math.min(.99,y*y));l.push([V(Math.cos(a)*r*170,y*170,Math.sin(a)*r*170),'#fff3d0'])}S_.add(glows(l,3,.9));
  const m=new T.Mesh(ball,new T.MeshBasicMaterial({color:0xfff0c9,fog:false}));m.position.set(-75,62,-120);m.scale.setScalar(13);S_.add(m,Object.assign(glows([[m.position,'#ffcf9a']],95,.55)))}
 const clouds=new T.InstancedMesh(new T.SphereGeometry(1,13,9),mat({vertexColors:false,color:0xffffff}),300);
@@ -85,6 +85,7 @@ const N=36,KIND={m:['#ffc928','Ganas 3 monedas',x=>{x.beginPath();x.arc(64,64,24
  t:['#16b8b0','Puesto: aquí se comprarán objetos',x=>{x.fillRect(38,54,52,40);x.lineWidth=9;x.beginPath();x.arc(64,54,16,PI,0);x.stroke()}],
  v:['#8a5cf0','El viento te quita 2 monedas',x=>{x.lineWidth=10;for(const[y,w]of[[46,50],[64,62],[82,42]]){x.beginPath();x.moveTo(33,y);x.quadraticCurveTo(33+w/2,y-14,33+w,y);x.stroke()}}],
  p:['#2f9be8','',x=>{x.lineWidth=12;x.beginPath();x.arc(64,64,26,0,7);x.stroke();x.beginPath();x.moveTo(64,84);x.lineTo(64,46);x.moveTo(50,60);x.lineTo(64,45);x.lineTo(78,60);x.stroke()}],
+ h:['#f0691c','',x=>{x.beginPath();x.ellipse(64,76,17,14,0,0,7);x.fill();for(const[a,b]of[[38,58],[54,42],[75,42],[91,58]]){x.beginPath();x.ellipse(a,b,8.5,11,(a-64)*.014,0,7);x.fill()}}],
  f:['#ffffff','',x=>{x.fillStyle='#e6397c';x.beginPath();x.ellipse(64,66,23,28,0,0,7);x.fill();x.fillRect(52,30,24,9);x.fillRect(52,94,24,9)}]};
 let seq='fmsmfmtmfvsmfmtmfvmsfmtmfsmvfmtmfvsm'.split('');let spots=[],lampOf={};for(let i=0;i<N;i++)spots.push(on(road.getPointAt(i/N),.24));
 const spotGeo=cyl(.72,.8,.26,24),spotSide=mat({vertexColors:false,color:'#fff6e4'}),spotTop={};

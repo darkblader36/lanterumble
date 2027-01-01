@@ -5,7 +5,7 @@ let view='mapa',t=0,me=0,foc=0,cur=null,lvl=1,ROUNDS=8,shake=0,inBoard=false;
 const HUM=[null,null,null,null],LAG=[0,0,0,0];let self='yo',host=true,online=false;
 const bot=i=>HUM[i]==null,mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* sucesos breves (sonidos, textos, temblores): se ven aquí y se mandan a los demás teléfonos */
-let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},aviso(i,o,n){letrero(+i,+o,+n)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
+let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
 function ev(k,...a){if(AUTO){if(k=='baraja')EV.baraja(...a);return}evs.push([++evId,k,...a]);if(evs.length>16)evs.shift();EV[k](...a)}
 const pop=(w,s)=>ev('pop',w.id,s),say=(k,i)=>ev('sfx',k,i);
 /* corrutinas sobre el reloj del juego: si la pantalla se apaga, la partida espera */
@@ -91,6 +91,9 @@ function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
  final:tall?[0,.2,Math.min(24,10.4/a),V(0,1.55,0)]:[0,.13,13,V(0,1.5,0)],
  perfil:tall?[0,.16,12.2,V(0,1.28,0)]:[0,.14,6.6,V(0,1.28,0)],
  mini:tall?[0,.78,Math.min(34,15/a),V(0,.2,0)]:[0,.68,18,V(0,0,0)],
+ techo:tall?[0,1.02,Math.min(35,15.4/a),V(0,.2,-.2)]:[0,.98,18.5,V(0,0,-.3)],
+ puente:tall?[0,1.02,Math.min(35,15.4/a),V(0,.2,-.2)]:[0,1,22.5,V(0,0,.5)],
+ ritmo:tall?[0,.14,Math.min(32,12.6/a),V(0,2,0)]:[0,.08,16.5,V(0,2.15,0)],
  linea:tall?[0,.14,Math.min(32,12.6/a),V(0,2,0)]:[0,.1,14,V(0,1.9,0)],
  alto:tall?[0,.1,Math.min(38,14.6/a),V(0,2.9,0)]:[0,.08,19,V(0,3.1,0)],
  cara:tall?[0,.5,Math.min(34,15/a),V(0,1,-2)]:[0,.4,19,V(0,1.3,-2)]}[view];

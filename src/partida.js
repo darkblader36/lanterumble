@@ -11,14 +11,14 @@ const best=()=>[...WHO].sort((a,b)=>b.lamps-a.lamps||b.coins-a.coins);
 const nom=w=>w.n+(w.id==me?' (tú)':'');
 const ASKS={
  como:()=>({h:'Cómo se gana',b:'<ol><li>Jueguen un minijuego para ganar monedas.</li><li>Por turnos, giren la perinola y avancen. El mejor del minijuego tira primero.</li><li>Paguen para encender faroles de su color.</li></ol><p>Quien tenga más faroles al final gana. '+MAPAS[MAPA].tip+'</p>',o:[{t:'¡A jugar!',v:1,g:1}]}),
- regla:p=>{const m=MINIS[p[0]],x=TXT[p[0]];return m&&{h:x.n,b:`<p>${x.r}</p><p>${x.c}</p>${m.map?`<p><small>Solo en ${MAPAS[m.map].n}</small></p>`:''}`,o:[{t:'¡Listo!',v:1,g:1}]}},
+ regla:p=>{const m=MINIS[p[0]],x=TXT[p[0]];return m&&{h:x.n,b:`<p>${x.r}</p><p>${x.c}</p>${m.team&&m!=MINIS.find(q=>q.k=='cuerda')&&cur==m&&me>=0?`<p class="eq" style="--k:${COLT[WHO[me].te|0]}">${cara(me)}${cara(par(WHO[me]).id)}<b>Equipo ${NOMT[WHO[me].te|0]}: tú y ${par(WHO[me]).n}</b></p>`:''}${m.map?`<p><small>Solo en ${MAPAS[m.map].n}</small></p>`:''}`,o:[{t:'¡Listo!',v:1,g:1}]}},
  puestos:p=>({h:'Resultado',b:`<table>${[...WHO].sort((a,b)=>p[a.id]-p[b.id]).map(w=>`<tr class="${w.id==me?'yo':''}"><td>${+p[w.id]+1}.º</td><td>${nom(w)}</td><td>+${PRIZE[p[w.id]]} monedas</td></tr>`).join('')}</table>`,o:[{t:'Al festival',v:1,g:1}]}),
  tirar:(p,w)=>({bar:1,m:p[1]?`¡Tu turno! Hay un farol a ${+p[1]} ${p[1]==1?'casilla':'casillas'}.`:'¡Tu turno! Gira la perinola.',o:[...(p[0]?[]:w.items.map(k=>({t:`${dib(k,'ch')}<span>${ITEMS[k].n}<small>${ITEMS[k].d}</small></span>`,v:k,c:'conob'}))),{t:'💃 Lucirse',v:'g'},{t:'Girar la perinola',v:0,g:1}]}),
  numero:()=>({bar:1,m:'Elige tu número.',o:[1,2,3,4,5,6].map(n=>({t:n,v:n,g:1}))}),
  farol:(p,w)=>{const o=WHO[lampOf[w.at]?.own];return{h:o?`Farol de ${o.n}`:'Farol apagado',b:`${o?cara(o.id,'gr'):''}<p>${o?`Cuesta 15 monedas ponerlo de tu color. ${o.n} recibe 5.`:'Cuesta 10 monedas ponerlo de tu color.'} Tienes ${w.coins}.</p>`,o:[{t:o?'Comprárselo':'Comprarlo',v:1,g:1},{t:'Seguir',v:0}]}},
- tienda:(p,w)=>({cls:'ti',h:MAPA=='taller'?'El puesto de Jack':'Puesto del festival',b:`<div class="bol"><span class="din"><i></i>${w.coins} monedas</span><span class="bo">Tu bolsa ${[0,1].map(i=>w.items[i]?`<s>${dib(w.items[i])}</s>`:'<s></s>').join('')}</span></div>`,list:1,o:[...Object.keys(ITEMS).map(k=>{const x=ITEMS[k],f=x.p-w.coins;return{t:`${dib(k)}<strong>${x.n}</strong><small>${x.d}</small><span class="pr">${f>0?`${f==1?'Falta':'Faltan'} ${f}`:`<i></i>${x.p}`}</span>`,v:k,dis:f>0,c:'art a-'+k}}),{t:'No comprar nada',v:0,c:'nada'}]}),
+ tienda:(p,w)=>({cls:'ti',h:{taller:'El puesto de Jack',mapo:'El puesto de Mapo'}[MAPA]||'Puesto del festival',b:`<div class="bol"><span class="din"><i></i>${w.coins} monedas</span><span class="bo">Tu bolsa ${[0,1].map(i=>w.items[i]?`<s>${dib(w.items[i])}</s>`:'<s></s>').join('')}</span></div>`,list:1,o:[...Object.keys(ITEMS).map(k=>{const x=ITEMS[k],f=x.p-w.coins;return{t:`${dib(k)}<strong>${x.n}</strong><small>${x.d}</small><span class="pr">${f>0?`${f==1?'Falta':'Faltan'} ${f}`:`<i></i>${x.p}`}</span>`,v:k,dis:f>0,c:'art a-'+k}}),{t:'No comprar nada',v:0,c:'nada'}]}),
  sigues:()=>({h:'¿Sigues ahí?',b:'<p>La partida te está esperando.</p>',o:[{t:'Aquí estoy',v:1,g:1}]}),
- final:()=>{const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));return{h:win.some(w=>w.id==me)?'¡Ganaste el festival!':`Ganó ${win.map(w=>w.n).join(' y ')}`,b:`<table>${o.map(w=>`<tr class="${w.id==me?'yo':''}"><td>${pl(w)+1}.º ${nom(w)}</td><td>${w.lamps} ${w.lamps==1?'farol':'faroles'} · ${w.coins} monedas</td></tr>`).join('')}</table>`,o:[{t:'Continuar',v:1,g:1}]}}};
+ final:()=>{const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));return{h:win.some(w=>w.id==me)?'¡Ganaste el festival!':`Ganó ${win.map(w=>w.n).join(' y ')}`,b:`<table>${o.map(w=>`<tr class="${w.id==me?'yo':''}"><td>${pl(w)+1}.º ${nom(w)}</td><td>${w.lamps} ${w.lamps==1?'farol':'faroles'} · ${w.coins} monedas</td></tr>`).join('')}</table>${resumen()}`,o:[{t:'Continuar',v:1,g:1}]}}};
 let PQ=[null,null,null,null],qid=1;
 function pide(i,k,p=[],secs=12){if(bot(i))return wait(.1).then(()=>({to:true}));return new Promise(r=>{PQ[i]={id:++qid,k,p,l:secs,r}})}
 function responde(i,id,v){const q=PQ[i];if(!q||q.id!=id)return;const o=ASKS[q.k](q.p,WHO[i]).o.find(o=>o.v===v);if(!o||o.dis)return;PQ[i]=null;WHO[i].idle=0;q.r({v})}
@@ -32,7 +32,7 @@ function toBoard(v,cut=true){inBoard=true;WHO.forEach(w=>{world.add(w.g);w.g.sca
 function rest(w,k){const a=spots[w.at],b=spots[(w.at+1)%N],n=WHO.filter(o=>!o.busy&&o.at==w.at&&o.id<w.id).length,s=slot[n];pv.set(a.x+s[0],a.y+.08,a.z+s[1]);w.g.position.lerp(pv,k);if(!w.gira)face2(w,w.id==foc&&view=='turno'?C.y:Math.atan2(b.x-a.x,b.z-a.z),k==1?1:k*.8)}
 async function hop(w,to,h=1.05,d=.33){const a=w.g.position.clone(),b=spots[to];w.busy=true;const r=Math.atan2(b.x-a.x,b.z-a.z);if(w.id==foc){say('hop');if(view=='turno')W.y=yaw()}
  await anim(d,(u,dt)=>{w.g.position.lerpVectors(a,b,u);w.g.position.y+=.08*u+Math.sin(u*PI)*h;face2(w,r,dt*12);const q=u<.12||u>.88?.82:1.08;w.in_.scale.set(2-q,q,2-q);w.up=Math.sin(u*PI)*.6});w.at=to;if(w.id==foc&&view=='turno')W.y=yaw();w.in_.scale.set(1,1,1)}
-async function lucir(w){w.gira=true;say('lamp');pop(w,pick(['¡Yeah!','¡Mírenme!','¡Olé!','♪ ♫']));const r=w.g.rotation.y;await anim(1.1,u=>{w.g.rotation.y=r+u*4*PI;w.up=1;w.jy=Math.abs(Math.sin(u*PI*2))*.9;w.in_.position.y=w.jy});w.jy=0;w.gira=false}
+async function lucir(w){w.gira=true;ev('logro',w.id,'lucir');say('lamp');pop(w,pick(['¡Yeah!','¡Mírenme!','¡Olé!','♪ ♫']));const r=w.g.rotation.y;await anim(1.1,u=>{w.g.rotation.y=r+u*4*PI;w.up=1;w.jy=Math.abs(Math.sin(u*PI*2))*.9;w.in_.position.y=w.jy});w.jy=0;w.gira=false}
 
 const price=i=>lampOf[i].own<0?10:15;
 async function farol(w,land){const L=lampOf[w.at],o=L.own;if(o==w.id){if(land)msg(`Este farol ya es de ${w.n}.`);return}
@@ -40,13 +40,13 @@ async function farol(w,land){const L=lampOf[w.at],o=L.own;if(o==w.id){if(land)ms
  if(w.coins<c){msg(`El farol cuesta ${c}. A ${w.n} le faltan ${c-w.coins}.`);if(!bot(w.id)){ev('falta',w.id,c,w.coins);await wait(1.9)}else if(land)await wait(.9);return}
  let yes;if(bot(w.id)){await wait(.5);yes=!foe||Math.random()<(best()[0]==foe||G.r>=ROUNDS-1?.9:.5)}else{msg(`${w.n} está frente a un farol…`);yes=(await pide(w.id,'farol',[],12)).v===1}
  if(!yes)return;
- coins(w,-c);if(foe)coins(foe,5);own(w.at,w.id);w.win=.9;w.up=1;say('lamp');big('');msg('');ev('aviso',w.id,foe?o:-1,w.lamps);LOG&&LOG.push(['farol',w.n,foe?foe.n:'']);await wait(2.6)}
+ coins(w,-c);if(foe)coins(foe,5);own(w.at,w.id);ev('logro',w.id,foe?'robo':'farol');w.win=.9;w.up=1;say('lamp');big('');msg('');ev('aviso',w.id,foe?o:-1,w.lamps);LOG&&LOG.push(['farol',w.n,foe?foe.n:'']);await wait(2.6)}
 async function tienda(w){if(G.r>=ROUNDS||w.items.length>=2||w.coins<5)return;const ks=Object.keys(ITEMS);
  let k=0;if(bot(w.id)){const o=ks.filter(k=>ITEMS[k].p<=w.coins-(Math.random()<.35?0:10)&&!w.items.includes(k));if(o.length)k=pick(o)}
  else{msg(`${w.n} está viendo el puesto…`);k=(await pide(w.id,'tienda',[],15)).v}
- if(k){w.items.push(k);coins(w,-ITEMS[k].p);pop(w,ITEMS[k].i);msg(`${w.n} compró: ${ITEMS[k].n}.`);LOG&&LOG.push(['compra',w.n,k]);await wait(.9)}}
-async function casilla(w){const k=seq[w.at],n=w.n;w.up=1;if(k=='p')return tubo(w);
- if(k=='m'){coins(w,3);msg(`${n} gana 3 monedas.`)}else if(k=='v'){coins(w,-2);msg(`El viento le quita monedas a ${n}.`)}
+ if(k){w.items.push(k);coins(w,-ITEMS[k].p);ev('logro',w.id,'tienda');pop(w,ITEMS[k].i);msg(`${w.n} compró: ${ITEMS[k].n}.`);LOG&&LOG.push(['compra',w.n,k]);await wait(.9)}}
+async function casilla(w){const k=seq[w.at],n=w.n;w.up=1;if(k=='p')return tubo(w);if(k=='h')return escondite(w);
+ if(k=='m'){coins(w,3);msg(`${n} gana 3 monedas.`)}else if(k=='v'){const q=-coins(w,-2);if(MAPA=='mapo'){ponBote(BOTE+q+1);msg(`El viento se lleva ${q==1?'1 moneda':q+' monedas'} de ${n} al escondite.`)}else msg(`El viento le quita monedas a ${n}.`)}
  else if(k=='s'){const r=Math.random();if(r<.5||(w.items.length>=2&&r<.8)){coins(w,5);msg(`¡Sorpresa! ${n} gana 5 monedas.`)}else if(r<.8){const i=pick(Object.keys(ITEMS));w.items.push(i);hud();pop(w,ITEMS[i].i);say('coin');msg(`¡Sorpresa! Le regalan a ${n}: ${ITEMS[i].n}.`)}else{const rich=WHO.filter(o=>o!=w&&o.coins>0);rich.forEach(o=>coins(o,-1));coins(w,rich.length);msg(`¡Sorpresa! Cada rival le da una moneda a ${n}.`)}}}
 /* al pasar por un farol o un puesto se puede parar a comprar */
 async function avanza(w,n){for(let i=n;i>0;i--){await hop(w,(w.at+1)%N);big(i>1?i-1:'');const k=seq[w.at];if(k=='f')await farol(w,i==1);else if(k=='t')await tienda(w)}
@@ -80,20 +80,20 @@ async function abuelo(){toBoard('mapa');msg('¡El abuelo se está moviendo!');aw
 
 /* ---------- la partida avanza por pasos; cada paso se guarda para poder retomarlo en otro teléfono ---------- */
 const PH=['inicio','abuelo','mini','turno','fin'],IK=Object.keys(ITEMS);let G=null,CK=null;
-const guarda=()=>CK=[G.r,G.ph,G.k,G.ord,G.bag,G.evq,ROUNDS,lvl,seq.join(''),LAMPS.map(i=>lampOf[i].own),WHO.map(w=>[w.at,w.coins,w.lock?1:0,w.idle||0,...w.items.map(k=>IK.indexOf(k))]),MAPK.indexOf(MAPA)];
-function carga(c){ponMapa(MAPK[c[11]|0]);G={r:+c[0],ph:+c[1],k:+c[2],ord:c[3].map(Number),bag:c[4].map(Number).filter(i=>MINIS[i]),evq:c[5].map(Number)};ROUNDS=+c[6];lvl=+c[7];String(c[8]).split('').forEach((k,i)=>i<N&&KIND[k]&&setKind(i,k));LAMPS.forEach((i,n)=>{const o=+c[9][n];lampOf[i].own=o>=0&&o<4?o:-1;paintLamp(i)});
+const guarda=()=>CK=[G.r,G.ph,G.k,G.ord,G.bag,G.evq,ROUNDS,lvl,seq.join(''),LAMPS.map(i=>lampOf[i].own),WHO.map(w=>[w.at,w.coins,w.lock?1:0,w.idle||0,...w.items.map(k=>IK.indexOf(k))]),MAPK.indexOf(MAPA),BOTE];
+function carga(c){ponMapa(MAPK[c[11]|0]);ponBote(c[12]);G={r:+c[0],ph:+c[1],k:+c[2],ord:c[3].map(Number),bag:c[4].map(Number).filter(i=>MINIS[i]),evq:c[5].map(Number)};ROUNDS=+c[6];lvl=+c[7];String(c[8]).split('').forEach((k,i)=>i<N&&KIND[k]&&setKind(i,k));LAMPS.forEach((i,n)=>{const o=+c[9][n];lampOf[i].own=o>=0&&o<4?o:-1;paintLamp(i)});
  WHO.forEach((w,i)=>{const p=c[10][i];w.at=+p[0]%N;w.coins=+p[1];w.lock=!!p[2];w.idle=+p[3];w.items=p.slice(4).map(k=>IK[k]).filter(Boolean)});cuentaFaroles()}
 const bolsas={};/* los minijuegos no se repiten hasta que salieron todos, aunque empiece otra partida */
 const nuevaBolsa=()=>mezcla(MINIS.map((m,i)=>!m.map||m.map==MAPA?i:-1).filter(i=>i>=0));
-const ronda=()=>$('rd').textContent=`Ronda ${Math.min(G.r,ROUNDS)} de ${ROUNDS}`;
-async function partida(ck){barajando=0;if(ck)carga(ck);else carga([1,0,0,[0,1,2,3],bolsas[MAPA]?.length?bolsas[MAPA]:nuevaBolsa(),[],ROUNDS,lvl,SEQ0,LAMPS.map(()=>-1),MAPAS[MAPA].ini.map(a=>[a,10,0,0]),MAPK.indexOf(MAPA)]);
+const verRonda=r=>{const s=`Ronda ${r} de ${ROUNDS}${MAPA=='mapo'?` · Tesoro: ${BOTE}`:''}`;if($('rd').textContent!=s)$('rd').textContent=s},ronda=()=>verRonda(Math.min(G.r,ROUNDS));
+async function partida(ck){barajando=0;if(ck)carga(ck);else carga([1,0,0,[0,1,2,3],bolsas[MAPA]?.length?bolsas[MAPA]:nuevaBolsa(),[],ROUNDS,lvl,SEQ0,LAMPS.map(()=>-1),MAPAS[MAPA].ini.map(a=>[a,10,0,0]),MAPK.indexOf(MAPA),5]);
  cur=null;limpia();props();keys(null);stand.visible=conf.visible=false;giro=0;big('');msg('');hudS='';toBoard('mapa');
  for(;;){guarda();bolsas[MAPA]=G.bag;ronda();const ph=PH[G.ph];
   if(ph=='inicio'){await cargar(-1,3);await pideTodos('como',[],30);G.ph=1}
-  else if(ph=='abuelo'){big(G.r==ROUNDS?'¡Última ronda!':`Ronda ${G.r}`);msg('');await wait(1.4);big('');if(G.r>2&&G.r%2)await(MAPA=='taller'?averia:abuelo)();G.ph=2}
+  else if(ph=='abuelo'){big(G.r==ROUNDS?'¡Última ronda!':`Ronda ${G.r}`);msg('');await wait(1.4);big('');if(G.r>2&&G.r%2)await({taller:averia,mapo:otono}[MAPA]||abuelo)();if(MAPA=='mapo')ponBote(BOTE+3);G.ph=2}
   else if(ph=='mini'){if(!G.bag.length)G.bag=nuevaBolsa();const k=G.bag.pop(),[ord,pl]=await runMini(MINIS[k]);G.ord=ord;G.k=0;G.ph=3;toBoard('mapa');msg('');await cargar(-2,2.2);msg('Premios del minijuego');WHO.forEach(w=>coins(w,PRIZE[pl[w.id]]));await wait(1.6)}
   else if(ph=='turno'){await turno(G.ord[G.k]);if(++G.k>3){G.k=0;const b=best();look('mapa');msg(G.r>=ROUNDS?'¡Terminó la última ronda!':b[0].lamps==b[1].lamps?`Van empatados con ${b[0].lamps} faroles.`:`${b[0].n} va ganando con ${b[0].lamps} ${b[0].lamps==1?'farol':'faroles'}.`);await wait(2.4);G.ph=++G.r>ROUNDS?4:1}}
   else return final()}}
-async function final(){G.r=ROUNDS;ronda();const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));LOG&&LOG.push(['final',o.map(w=>`${w.n} ${w.lamps}f ${w.coins}m`).join(', '),'t'+Math.round(t)]);
+async function final(){G.r=ROUNDS;ronda();const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));WHO.forEach(w=>ev('logro',w.id,'final',pl(w)+1));LOG&&LOG.push(['final',o.map(w=>`${w.n} ${w.lamps}f ${w.coins}m`).join(', '),'t'+Math.round(t)]);
  inBoard=false;props();WHO.forEach(w=>{arena.add(w.g);w.g.scale.setScalar(1);w.mv=0;w.lock=false});o.forEach((w,i)=>{w.g.position.set(...[[0,1.13,-1.5],[-1.45,.03,1],[1.45,.03,1],[0,.03,1.9]][i]);w.g.rotation.y=0;w.win=i?0:9999});stand.visible=conf.visible=true;look('final',true);say('win');big(win.length>1?'¡Empate!':`¡Gana ${o[0].n}!`);msg('El festival quedó iluminado.');await wait(3);big('');
  await pideTodos('final',[],25);WHO.forEach(w=>w.win=0);conf.visible=false}
