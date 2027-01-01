@@ -392,7 +392,8 @@ function noAlcanza(c,n){const e=$('av');e.className='ch';e.style.setProperty('--
 /* ---------- sonido hecho con código ---------- */
 let ac=null,bus,mute=false;
 /* iPhone: la música va en un <audio> normal (ahí Web Audio se iba y volvía solo, y se callaba en modo silencio). Los efectos siguen en Web Audio */
-const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+let prueba=null,sinEfectos=false;
+const IOS=/[?&]prueba/.test(location.search)||/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 let disco=null,sinDisco=!IOS;
 /* registro para revisar el sonido en un teléfono real: se abre agregando ?sonido al enlace */
 const DIAG=/[?&]sonido/.test(location.search),cortes=[],dia=[],dt0=performance.now();let diaE=null;
@@ -415,7 +416,7 @@ let relojA=-1,relojD=-1;function vigila(){if(document.hidden||!ac){relojA=relojD
 for(const k of['pointerdown','pointerup','touchend'])addEventListener(k,enciende,true);
 /* al minimizar o cambiar de app, silencio; al volver, sigue */
 document.addEventListener('visibilitychange',()=>{apunta(document.hidden?'— oculto —':'— visible —');if(document.hidden)calla();else setTimeout(despierta,120)});addEventListener('pagehide',calla);addEventListener('pageshow',()=>setTimeout(despierta,120));
-function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1||document.hidden)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
+function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1||sinEfectos||document.hidden)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
 function sfx(k){if(!ac||document.hidden)return;const n=ac.currentTime,q=(a,d,ty,v,g=.07)=>a.forEach((f,i)=>note(f,d,ty,v,n+i*g));
  ({carga:()=>q([392,523,659],.2,'sine',.2,.09),no:()=>q([330,262],.16,'triangle',.28,.1),tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),tubo:()=>{note(220,1.7,'sine',.2,n,880);note(110,1.7,'triangle',.12,n,440)},zas:()=>{for(let i=0;i<7;i++)note(900-i*90,.05,'sawtooth',.12,n+i*.05,120)},jala:()=>{note(70,1.5,'sawtooth',.11,n,190);note(300,1.4,'sine',.07,n,900)},sopla:()=>{note(190,1.5,'sawtooth',.12,n,55);note(800,1.3,'sine',.08,n,220)},snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
 /* melodía propia en bucle, tipo marimba */
@@ -1056,7 +1057,7 @@ let sure=0;$('quit').onclick=()=>{if(Date.now()-sure>3000){sure=Date.now();$('qu
 /* ================= bucle ================= */
 let last=0,slow=0,fn=0,fa=0;
 function update(dt){t+=dt;runJobs(dt);if(host){tickQ(dt);miniTick(dt);falls(dt);if(inBoard)WHO.forEach(w=>{if(!w.busy)rest(w,Math.min(1,dt*8))})}WHO.forEach((w,i)=>pose(w,i,dt))}
-function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw>2){gapAt=Date.now();okDesde=now()}
+function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw>2){gapAt=Date.now();okDesde=now()}if(prueba&&prueba(raw))return;
  if(online&&room){if(host)atiende();if(!host)refleja(dt)}me=HUM.indexOf(self);
  update(dt);reflejaAltura();
  if(host)aviso=online&&room&&!room.connected()&&now()-okDesde>4e3?'Reconectando…':'';pantalla();hud();teclas();envia();
@@ -1068,6 +1069,28 @@ function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math
  const k=1-Math.exp(-dt*4.5);C.y+=(W.y-C.y)*k;C.p+=(W.p-C.p)*k;C.d+=(W.d-C.d)*k;C.t.lerp(W.t,k);
  cam.position.set(C.t.x+C.d*Math.sin(C.y)*Math.cos(C.p),C.t.y+C.d*Math.sin(C.p),C.t.z+C.d*Math.cos(C.y)*Math.cos(C.p));cam.lookAt(C.t);runPops(dt);music();R.render(S_,cam)}
 size();if(AUTO){/* prueba rápida: solo bots, sin dibujar */self='auto';if(location.hash.includes('taller'))ponMapa('taller');jugar();(async()=>{for(;;){for(let i=0;i<4000;i++){me=-1;update(1/30);for(let j=0;j<9;j++)await null}await duerme(0)}})()}else{inicio();requestAnimationFrame(loopF);setTimeout(precarga,2500)}
+
+/* ---------- prueba de sonido para un teléfono real: se abre agregando ?prueba al enlace ----------
+   cinco partes iguales que solo cambian una cosa cada vez, para saber cuál hace que se vaya el volumen */
+if(/[?&]prueba/.test(location.search)){
+ const DUR=/rapida/.test(location.search)?3:40,F=[['Música normal, juego detenido',0,0,0],['Música por efectos, juego detenido',1,0,0],['Música normal, juego andando',0,1,0],['Música normal, juego y efectos',0,1,1],['Todo por efectos, como al inicio',1,1,1]];
+ const D=document.createElement('div');D.style.cssText='position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:16px 16px 34px;font:700 16px/1.35 Nunito,sans-serif;color:#fff;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none';document.body.append(D);
+ const caja='background:#2a1a52f2;border:3px solid #fff;border-radius:18px;padding:14px',bot_='font:900 19px Nunito,sans-serif;border:3px solid #fff;border-radius:18px;padding:20px;color:#3a2160;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none';
+ D.innerHTML=`<div style="${caja}"><b style="font-size:22px">Prueba de sonido</b><br>Son 5 partes y dura unos 3 minutos. Siempre debe oírse música.<br><br>Sube el volumen. Cuando la música se vaya, <b>mantén presionado</b> el botón hasta que regrese. No cambies de app.</div><button style="${bot_};background:#ffd23f">Empezar</button>`;
+ let fase=-1,t0=0,res=[],abajo=0,clave='';
+ const toca=web=>{if(fuente){try{fuente[0].stop()}catch(e){}fuente=null}if(web){sinDisco=true;disco&&disco.pause();suena='';const k=cur?'mini':'mapa';if(ac.state=='running')music();else ac.resume().then(music)}else{sinDisco=false;pon_disco(cur?'mini':'mapa')}};
+ const sigue=()=>{suelta();fase++;if(fase>=F.length)return fin();const f=F[fase];res.push({f:[],tr:0,peor:0,d:'',c:cortes.length,co:0});t0=performance.now();sinEfectos=!f[3];
+  if(f[1]&&f[2]&&navigator.audioSession)try{navigator.audioSession.type='auto'}catch(e){}
+  toca(f[1]);if(f[2]&&modo!='juego'){HUM.fill(null);jugar()}
+  D.innerHTML=`<div style="${caja}">Parte ${fase+1} de ${F.length}<br><small>${f[0]}</small><div style="height:10px;border-radius:6px;background:#0006;margin-top:8px;overflow:hidden"><i style="display:block;height:100%;background:#ffd23f;width:0"></i></div></div><button style="${bot_};background:#ff8fb3">Mantén aquí mientras NO se oiga</button>`;
+  const b=D.querySelector('button');b.onpointerdown=e=>{e.preventDefault();b.style.background='#fff';abajo=performance.now()};b.onpointerup=b.onpointercancel=()=>{b.style.background='#ff8fb3';suelta()}};
+ const suelta=()=>{if(abajo&&res[fase])res[fase].f.push(((abajo-t0)/1000).toFixed(0)+' s ('+((performance.now()-abajo)/1000).toFixed(1)+')');abajo=0};
+ const fin=()=>{calla();sinEfectos=true;sinDisco=true;if(modo=='juego')salir();D.style.background='#2a1a52';D.style.justifyContent='center';
+  D.innerHTML=`<b style="font-size:22px">Listo. Manda una captura de esto</b>`+res.map((r,i)=>`<div style="${caja};padding:8px 10px;text-align:left;font-size:14px"><b>${i+1}. ${F[i][0]}</b><br>Se fue: ${r.f.length?r.f.length+' → '+r.f.join(', '):'nunca'}<br><small>Trabones ${r.tr}, peor ${r.peor} ms ${r.d} · cortes ${r.co}</small></div>`).join('')+`<small>${navigator.userAgent.replace(/^Mozilla\S+ /,'').slice(0,120)} · ${ac.sampleRate} Hz · ${innerWidth}×${innerHeight} ×${devicePixelRatio} · calidad ${q}</small>`};
+ D.querySelector('button').onclick=()=>{enciende();sigue()};
+ /* el juego pregunta aquí en cada cuadro si debe quedarse quieto */
+ prueba=raw=>{if(fase<0)return false;if(fase>=F.length)return true;const r=res[fase],s=(performance.now()-t0)/1000;r.co=cortes.length-r.c;if(s>1&&raw>.05&&raw<5){r.tr++;if(raw*1000>r.peor){r.peor=Math.round(raw*1000);r.d='en '+(CG!=null?'carga':cur?cur.k:view)}}
+  const i=D.querySelector('i');if(i)i.style.width=Math.min(100,s/DUR*100)+'%';if(s>DUR)sigue();return fase>=F.length||!F[fase][2]}}
 
 }
 </script></body></html>

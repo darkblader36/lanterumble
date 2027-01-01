@@ -23,5 +23,6 @@ Se edita en `src/` y se une con `python3 armar.py`, que genera `index.html`.
 | `partida.js` | Tablero, turnos y reglas |
 | `malla.js` | Conexión entre teléfonos |
 | `red.js` | Salas, relevo y pantallas |
+| `prueba.js` | Prueba de sonido para teléfonos reales (enlace con `?prueba`) |
 
 Usa [three.js](https://threejs.org) 0.159.0 y [PeerJS](https://peerjs.com) 1.5.4, ambos con licencia MIT.

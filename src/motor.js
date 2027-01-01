@@ -28,7 +28,8 @@ function noAlcanza(c,n){const e=$('av');e.className='ch';e.style.setProperty('--
 /* ---------- sonido hecho con código ---------- */
 let ac=null,bus,mute=false;
 /* iPhone: la música va en un <audio> normal (ahí Web Audio se iba y volvía solo, y se callaba en modo silencio). Los efectos siguen en Web Audio */
-const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+let prueba=null,sinEfectos=false;
+const IOS=/[?&]prueba/.test(location.search)||/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 let disco=null,sinDisco=!IOS;
 /* registro para revisar el sonido en un teléfono real: se abre agregando ?sonido al enlace */
 const DIAG=/[?&]sonido/.test(location.search),cortes=[],dia=[],dt0=performance.now();let diaE=null;
@@ -51,7 +52,7 @@ let relojA=-1,relojD=-1;function vigila(){if(document.hidden||!ac){relojA=relojD
 for(const k of['pointerdown','pointerup','touchend'])addEventListener(k,enciende,true);
 /* al minimizar o cambiar de app, silencio; al volver, sigue */
 document.addEventListener('visibilitychange',()=>{apunta(document.hidden?'— oculto —':'— visible —');if(document.hidden)calla();else setTimeout(despierta,120)});addEventListener('pagehide',calla);addEventListener('pageshow',()=>setTimeout(despierta,120));
-function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1||document.hidden)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
+function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1||sinEfectos||document.hidden)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
 function sfx(k){if(!ac||document.hidden)return;const n=ac.currentTime,q=(a,d,ty,v,g=.07)=>a.forEach((f,i)=>note(f,d,ty,v,n+i*g));
  ({carga:()=>q([392,523,659],.2,'sine',.2,.09),no:()=>q([330,262],.16,'triangle',.28,.1),tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),tubo:()=>{note(220,1.7,'sine',.2,n,880);note(110,1.7,'triangle',.12,n,440)},zas:()=>{for(let i=0;i<7;i++)note(900-i*90,.05,'sawtooth',.12,n+i*.05,120)},jala:()=>{note(70,1.5,'sawtooth',.11,n,190);note(300,1.4,'sine',.07,n,900)},sopla:()=>{note(190,1.5,'sawtooth',.12,n,55);note(800,1.3,'sine',.08,n,220)},snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
 /* melodía propia en bucle, tipo marimba */

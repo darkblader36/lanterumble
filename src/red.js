@@ -103,7 +103,7 @@ let sure=0;$('quit').onclick=()=>{if(Date.now()-sure>3000){sure=Date.now();$('qu
 /* ================= bucle ================= */
 let last=0,slow=0,fn=0,fa=0;
 function update(dt){t+=dt;runJobs(dt);if(host){tickQ(dt);miniTick(dt);falls(dt);if(inBoard)WHO.forEach(w=>{if(!w.busy)rest(w,Math.min(1,dt*8))})}WHO.forEach((w,i)=>pose(w,i,dt))}
-function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw>2){gapAt=Date.now();okDesde=now()}
+function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math.min(.05,raw);last=ms;if(raw>2){gapAt=Date.now();okDesde=now()}if(prueba&&prueba(raw))return;
  if(online&&room){if(host)atiende();if(!host)refleja(dt)}me=HUM.indexOf(self);
  update(dt);reflejaAltura();
  if(host)aviso=online&&room&&!room.connected()&&now()-okDesde>4e3?'Reconectando…':'';pantalla();hud();teclas();envia();
