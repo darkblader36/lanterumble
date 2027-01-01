@@ -15,7 +15,7 @@ const ASKS={
  puestos:p=>({h:'Resultado',b:`<table>${[...WHO].sort((a,b)=>p[a.id]-p[b.id]).map(w=>`<tr class="${w.id==me?'yo':''}"><td>${+p[w.id]+1}.º</td><td>${nom(w)}</td><td>+${PRIZE[p[w.id]]} monedas</td></tr>`).join('')}</table>`,o:[{t:'Al festival',v:1,g:1}]}),
  tirar:(p,w)=>({bar:1,m:p[1]?`¡Tu turno! Hay un farol a ${+p[1]} ${p[1]==1?'casilla':'casillas'}.`:'¡Tu turno! Gira la perinola.',o:[...(p[0]?[]:w.items.map(k=>({t:`${ITEMS[k].i} ${ITEMS[k].n}<small>${ITEMS[k].d}</small>`,v:k}))),{t:'💃 Lucirse',v:'g'},{t:'Girar la perinola',v:0,g:1}]}),
  numero:()=>({bar:1,m:'Elige tu número.',o:[1,2,3,4,5,6].map(n=>({t:n,v:n,g:1}))}),
- farol:(p,w)=>{const o=WHO[lampOf[w.at]?.own];return{h:o?`Farol de ${o.n}`:'Farol apagado',b:`<p>${o?`Cuesta 15 monedas ponerlo de tu color. ${o.n} recibe 5.`:'Cuesta 10 monedas encenderlo de tu color.'} Tienes ${w.coins}.</p>`,o:[{t:o?'Quitárselo':'Encenderlo',v:1,g:1},{t:'Seguir',v:0}]}},
+ farol:(p,w)=>{const o=WHO[lampOf[w.at]?.own];return{h:o?`Farol de ${o.n}`:'Farol apagado',b:`<p>${o?`Cuesta 15 monedas ponerlo de tu color. ${o.n} recibe 5.`:'Cuesta 10 monedas ponerlo de tu color.'} Tienes ${w.coins}.</p>`,o:[{t:o?'Comprárselo':'Comprarlo',v:1,g:1},{t:'Seguir',v:0}]}},
  tienda:(p,w)=>({h:'Puesto del festival',b:`<p>Tienes ${w.coins} monedas. Puedes guardar 2 objetos.</p>`,list:1,o:[...Object.keys(ITEMS).map(k=>({t:`<span>${ITEMS[k].i} ${ITEMS[k].n}<small>${ITEMS[k].d}</small></span><span>${ITEMS[k].p}</span>`,v:k,dis:w.coins<ITEMS[k].p})),{t:'No comprar nada',v:0}]}),
  sigues:()=>({h:'¿Sigues ahí?',b:'<p>La partida te está esperando.</p>',o:[{t:'Aquí estoy',v:1,g:1}]}),
  final:()=>{const o=best(),pl=w=>WHO.filter(x=>x.lamps>w.lamps||(x.lamps==w.lamps&&x.coins>w.coins)).length,win=WHO.filter(w=>!pl(w));return{h:win.some(w=>w.id==me)?'¡Ganaste el festival!':`Ganó ${win.map(w=>w.n).join(' y ')}`,b:`<table>${o.map(w=>`<tr class="${w.id==me?'yo':''}"><td>${pl(w)+1}.º ${nom(w)}</td><td>${w.lamps} ${w.lamps==1?'farol':'faroles'} · ${w.coins} monedas</td></tr>`).join('')}</table>`,o:[{t:'Continuar',v:1,g:1}]}}};
@@ -31,7 +31,7 @@ const slot=[[0,0],[.45,.35],[-.45,.35],[0,-.5]];
 function toBoard(v,cut=true){inBoard=true;WHO.forEach(w=>{world.add(w.g);w.g.scale.setScalar(.94);w.g.visible=true;w.busy=false;w.mv=0;w.in_.scale.set(1,1,1);rest(w,1)});look(v,cut);hud()}
 function rest(w,k){const a=spots[w.at],b=spots[(w.at+1)%N],n=WHO.filter(o=>!o.busy&&o.at==w.at&&o.id<w.id).length,s=slot[n];pv.set(a.x+s[0],a.y+.08,a.z+s[1]);w.g.position.lerp(pv,k);if(!w.gira)face2(w,w.id==foc&&view=='turno'?C.y:Math.atan2(b.x-a.x,b.z-a.z),k==1?1:k*.8)}
 async function hop(w,to,h=1.05,d=.33){const a=w.g.position.clone(),b=spots[to];w.busy=true;const r=Math.atan2(b.x-a.x,b.z-a.z);if(w.id==foc){say('hop');if(view=='turno')W.y=yaw()}
- await anim(d,(u,dt)=>{w.g.position.lerpVectors(a,b,u);w.g.position.y+=.08*u+Math.sin(u*PI)*h;face2(w,r,dt*12);const q=u<.12||u>.88?.82:1.08;w.in_.scale.set(2-q,q,2-q);w.up=Math.sin(u*PI)*.6});w.at=to;w.in_.scale.set(1,1,1)}
+ await anim(d,(u,dt)=>{w.g.position.lerpVectors(a,b,u);w.g.position.y+=.08*u+Math.sin(u*PI)*h;face2(w,r,dt*12);const q=u<.12||u>.88?.82:1.08;w.in_.scale.set(2-q,q,2-q);w.up=Math.sin(u*PI)*.6});w.at=to;if(w.id==foc&&view=='turno')W.y=yaw();w.in_.scale.set(1,1,1)}
 async function lucir(w){w.gira=true;say('lamp');pop(w,pick(['¡Yeah!','¡Mírenme!','¡Olé!','♪ ♫']));const r=w.g.rotation.y;await anim(1.1,u=>{w.g.rotation.y=r+u*4*PI;w.up=1;w.jy=Math.abs(Math.sin(u*PI*2))*.9;w.in_.position.y=w.jy});w.jy=0;w.gira=false}
 
 const price=i=>lampOf[i].own<0?10:15;
@@ -40,7 +40,7 @@ async function farol(w,land){const L=lampOf[w.at],o=L.own;if(o==w.id){if(land)ms
  if(w.coins<c){msg(`El farol cuesta ${c}. A ${w.n} le faltan ${c-w.coins}.`);if(land||!bot(w.id))await wait(.9);return}
  let yes;if(bot(w.id)){await wait(.5);yes=!foe||Math.random()<(best()[0]==foe||G.r>=ROUNDS-1?.9:.5)}else{msg(`${w.n} está frente a un farol…`);yes=(await pide(w.id,'farol',[],12)).v===1}
  if(!yes)return;
- coins(w,-c);if(foe)coins(foe,5);own(w.at,w.id);w.win=.9;w.up=1;say('lamp');pop(w,'¡Farol!');msg(foe?`${w.n} le quitó un farol a ${foe.n}.`:`${w.n} encendió un farol.`);LOG&&LOG.push(['farol',w.n,foe?foe.n:'']);await wait(1.1)}
+ coins(w,-c);if(foe)coins(foe,5);own(w.at,w.id);w.win=.9;w.up=1;say('lamp');big('');msg('');ev('aviso',w.id,foe?o:-1,w.lamps);LOG&&LOG.push(['farol',w.n,foe?foe.n:'']);await wait(2.6)}
 async function tienda(w){if(G.r>=ROUNDS||w.items.length>=2||w.coins<5)return;const ks=Object.keys(ITEMS);
  let k=0;if(bot(w.id)){const o=ks.filter(k=>ITEMS[k].p<=w.coins-(Math.random()<.35?0:10)&&!w.items.includes(k));if(o.length)k=pick(o)}
  else{msg(`${w.n} está viendo el puesto…`);k=(await pide(w.id,'tienda',[],15)).v}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Lanterumble</title>
-<meta name="claude:search" content="Lanterumble, prototipo jugable de un juego de mesa 3D para móvil: cuatro personajes recorren un festival nocturno sobre el lomo de un ajolote gigante dormido, ganan monedas en trece minijuegos, compran objetos y encienden faroles. Contra bots o en línea con código de sala, por turnos, partidas de 5, 8 o 12 rondas. Party game, board game, minijuegos.">
+<meta name="claude:search" content="Lanterumble, prototipo jugable de un juego de mesa 3D para móvil: cuatro personajes recorren un festival nocturno sobre el lomo de un ajolote gigante dormido, ganan monedas en veintiún minijuegos, compran objetos y encienden faroles. Contra bots o en línea con código de sala, por turnos, partidas de 5, 8 o 12 rondas. Party game, board game, minijuegos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +56,10 @@ button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
 #card small{display:block;font-size:13px;font-weight:700}#card .o3{grid-template-columns:1fr 1fr 1fr}#card button:disabled{opacity:.55}
 .sala{display:flex;gap:8px;justify-content:center;margin-top:14px}.sala input{width:108px;text-align:center;font:900 17px/1 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:3px solid #8f7cd0;border-radius:14px;background:#fff;color:#3a2160;-webkit-user-select:text;user-select:text}.sala input::placeholder{color:#75659c;letter-spacing:0;font-size:14px}.sala .b{padding:6px 12px}
 #card .e{margin:10px 0 0;min-height:22px;color:#ffe45c}#card .cod{font:400 46px/1 "Titan One",Nunito,sans-serif;letter-spacing:.12em;margin:0 0 8px;color:#fff;-webkit-user-select:text;user-select:text}
+#av{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);width:max-content;max-width:min(92vw,520px);display:flex;align-items:center;gap:12px;background:var(--k);border:4px solid #fff;border-radius:22px;padding:12px 18px;box-shadow:0 7px 0 #2a1a52;text-shadow:0 1px 0 #0006;pointer-events:none;animation:av 3.4s both}
+#av b{display:block;font:400 22px/1.15 "Titan One",Nunito,sans-serif;text-wrap:balance}#av small{display:block;font-size:15px;margin-top:3px}
+#av i{flex:none;width:34px;height:42px;border-radius:12px 12px 16px 16px;background:#fff27a;border:4px solid #fff;box-shadow:0 0 18px 5px #fff27a}
+@keyframes av{0%{transform:translate(-50%,-50%) scale(0)}7%{transform:translate(-50%,-50%) scale(1.1)}12%,92%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-70%);opacity:0}}
 .pop{position:fixed;left:0;top:0;font:400 24px/1 "Titan One",Nunito,sans-serif;color:#fff;-webkit-text-stroke:5px #3a2160;paint-order:stroke fill;pointer-events:none;white-space:nowrap}
 @media(max-width:420px){.p{padding:4px 6px}.p b{font-size:13px}.p span{font-size:14px;margin-right:2px}}
 @media(max-height:480px){#pl{max-width:600px;margin:0;width:calc(100% - 185px)}#card .l{grid-template-columns:1fr 1fr}#card .l .b{min-height:46px;padding:4px 12px}.p small{display:none}.p{padding:2px 8px}#top2{position:fixed;right:10px;top:8px;width:auto;flex-direction:column;align-items:flex-end}#ab{gap:6px}.b.g{min-height:46px}#card{padding:10px 14px;max-width:560px}#card h1{font-size:28px}#card p{margin-bottom:6px}#msg{padding:5px 14px;font-size:14px}}
@@ -64,6 +68,7 @@ button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
 <div id="ui"><div><div id="pl" hidden></div><div id="top2" hidden><span id="rd"></span><span><button id="snd">Sonido: sí</button> <button id="quit">Salir</button></span></div></div>
 <div id="ab"><div id="card" role="dialog" aria-label="Aviso" hidden></div><div id="tm" hidden></div><div id="msg" role="status">Cargando el festival…</div><div id="key" hidden></div><div id="btn"></div></div></div>
 <div id="num" aria-hidden="true"></div>
+<div id="av" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
 <script>
 /*CODIGO*/

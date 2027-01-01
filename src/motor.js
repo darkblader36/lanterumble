@@ -5,7 +5,7 @@ let view='mapa',t=0,me=0,foc=0,cur=null,lvl=1,ROUNDS=8,shake=0,inBoard=false;
 const HUM=[null,null,null,null],LAG=[0,0,0,0];let self='yo',host=true,online=false;
 const bot=i=>HUM[i]==null,mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* sucesos breves (sonidos, textos, temblores): se ven aquí y se mandan a los demás teléfonos */
-let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},ya(){inp.goal=null;inp.tap=0;inp.hold=false}};
+let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},aviso(i,o,n){letrero(+i,+o,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.tap=0;inp.hold=false}};
 function ev(k,...a){if(AUTO){if(k=='baraja')EV.baraja(...a);return}evs.push([++evId,k,...a]);if(evs.length>16)evs.shift();EV[k](...a)}
 const pop=(w,s)=>ev('pop',w.id,s),say=(k,i)=>ev('sfx',k,i);
 /* corrutinas sobre el reloj del juego: si la pantalla se apaga, la partida espera */
@@ -17,14 +17,17 @@ const msg=s=>{msgS=s||'';$('msg').hidden=!s||!$('card').hidden;$('msg').textCont
 const big=(s,c='')=>{bigS=[s===''||s==null?'':String(s),c];const n=$('num');if(bigS[0])n.textContent=bigS[0];n.className=bigS[0]?'v':'';n.style.color=/^#[0-9a-f]{6}$/.test(c)?c:'';n.style.webkitTextStrokeColor=c?'#fff':''};
 /* textos que flotan sobre los personajes */
 const pops=[];function popUp(w,s){const e=document.createElement('div');e.className='pop';e.textContent=s;document.body.append(e);pops.push({w,e,t:0})}
-const pv=V(0,0,0);function runPops(dt){for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>1.5){p.e.remove();pops.splice(i,1);continue}p.w.g.getWorldPosition(pv);pv.y+=2.6+p.t*.5;pv.project(cam);p.e.style.transform=`translate(${(pv.x+1)/2*innerWidth}px,${(1-pv.y)/2*innerHeight}px) translate(-50%,-50%) scale(${Math.min(1,p.t*6)})`;p.e.style.opacity=pv.z>1?0:Math.min(1,(1.5-p.t)*3)}}
+const pv=V(0,0,0);function runPops(dt){for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>1.5){p.e.remove();pops.splice(i,1);continue}p.w.g.getWorldPosition(pv);pv.y+=(p.w.alto??2.6)+p.t*.5;pv.project(cam);p.e.style.transform=`translate(${(pv.x+1)/2*innerWidth}px,${(1-pv.y)/2*innerHeight}px) translate(-50%,-50%) scale(${Math.min(1,p.t*6)})`;p.e.style.opacity=pv.z>1?0:Math.min(1,(1.5-p.t)*3)}}
+
+/* letrero grande: alguien compró un farol. Lo ven todos los teléfonos */
+let avT=0;function letrero(i,o,n){const w=WHO[i],f=WHO[o],e=$('av');if(!w)return;e.style.setProperty('--k',w.k);e.innerHTML=`<i></i><span><b>${i===me?'¡Compraste':`¡${w.n} compró`} ${f?o===me?'tu farol!':`el farol de ${f.n}!`:'un farol!'}</b><small>${i===me?'Ya tienes':`${w.n} ya tiene`} ${n} ${n==1?'farol':'faroles'}.${f?o===me?' Recibes 5 monedas.':` ${f.n} recibe 5 monedas.`:''}</small></span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';clearTimeout(avT);avT=setTimeout(()=>e.hidden=true,3400)}
 
 /* ---------- sonido hecho con código ---------- */
 let ac=null,bus,mute=false,mt=0,mi=0;
 addEventListener('pointerdown',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=mute?0:.5;bus.connect(ac.destination);mt=ac.currentTime+.1}catch(e){}}else if(ac.state!='running')ac.resume()},true);
 function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
 function sfx(k){if(!ac)return;const n=ac.currentTime,q=(a,d,ty,v,g=.07)=>a.forEach((f,i)=>note(f,d,ty,v,n+i*g));
- ({tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
+ ({tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),jala:()=>{note(70,1.5,'sawtooth',.11,n,190);note(300,1.4,'sine',.07,n,900)},sopla:()=>{note(190,1.5,'sawtooth',.12,n,55);note(800,1.3,'sine',.08,n,220)},snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
 /* melodía propia en bucle, tipo marimba */
 const MEL=[9,0,7,0,5,7,0,2, 4,0,5,0,7,0,0,0, 9,0,12,0,9,7,0,5, 7,0,4,0,5,0,0,0, 10,0,9,0,7,9,0,5, 4,0,2,0,4,5,0,0, 7,7,0,5,4,0,2,0, 5,0,9,0,5,0,0,0],BAS=[5,0,2,10,10,0,0,5];
 function music(){if(!ac||mute||ac.state!='running')return;if(mt<ac.currentTime-.3)mt=ac.currentTime+.05;const st=cur?.155:.19;while(mt<ac.currentTime+.18){const i=mi%64,m=MEL[i],b=BAS[i>>3];if(m)note(261.6*2**(m/12),.24,'triangle',.11,mt);if(i%4==0)note(65.4*2**(b/12)*(i%8?1.5:1),.3,'sine',.22,mt);if(i%4==2)note(2400,.03,'square',.012,mt);mi++;mt+=st}}
@@ -40,13 +43,14 @@ function coins(w,n){const o=w.coins;w.coins=Math.max(0,w.coins+n);n=w.coins-o;if
 /* ---------- cámara ---------- */
 const C={y:0,p:0,d:1,t:V(0,0,0)},W={y:.6,p:.5,d:1,t:V(0,0,0)};let base=30;
 /* en el turno la cámara mira desde afuera del camino, un poco de lado para librar los postes */
-const yaw=()=>{const p=WHO[foc].g.position,y=Math.atan2(p.x,p.z*1.5)+.5;return C.y+Math.atan2(Math.sin(y-C.y),Math.cos(y-C.y))};
+const yaw=()=>{const p=WHO[foc].g.position,y=Math.atan2(p.x,p.z*1.5)+(seq[WHO[foc].at]=='f'?1.15:.5);return C.y+Math.atan2(Math.sin(y-C.y),Math.cos(y-C.y))};
 function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
  mapa:tall?[.98,.66,94,V(6,-3.5,0)]:[.72,.56,Math.max(56,64/Math.min(1.5,a)),V(4,-2,0)],
  turno:tall?[yaw(),.84,16.5,V(0,1.1,0)]:[yaw(),.66,12.5,V(0,.9,0)],
  gente:tall?[0,.27,Math.min(21,9/a),V(0,1.1,0)]:[0,.13,11,V(0,1.1,0)],
  mini:tall?[0,.78,Math.min(34,15/a),V(0,.2,0)]:[0,.68,18,V(0,0,0)],
  linea:tall?[0,.14,Math.min(32,12.6/a),V(0,2,0)]:[0,.1,14,V(0,1.9,0)],
+ alto:tall?[0,.1,Math.min(38,14.6/a),V(0,2.9,0)]:[0,.08,19,V(0,3.1,0)],
  cara:tall?[0,.5,Math.min(34,15/a),V(0,1,-2)]:[0,.4,19,V(0,1.3,-2)]}[view];
  [W.y,W.p,W.d]=f;W.t.copy(f[3]);base=W.d;size()}
 const snap=()=>{C.y=W.y;C.p=W.p;C.d=W.d;C.t.copy(W.t)};

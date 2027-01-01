@@ -1,6 +1,6 @@
 # Lanterumble
 
-Prototipo de un juego de fiesta 3D para móvil. Hasta cuatro personas recorren un festival nocturno sobre el lomo de un ajolote gigante dormido, ganan monedas en 13 minijuegos y encienden faroles.
+Prototipo de un juego de fiesta 3D para móvil. Hasta cuatro personas recorren un festival nocturno sobre el lomo de un ajolote gigante dormido, ganan monedas en 21 minijuegos y encienden faroles.
 
 **Jugar:** https://darkblader36.github.io/lanterumble/
 
@@ -14,7 +14,9 @@ Se edita en `src/` y se une con `python3 armar.py`, que genera `index.html`.
 |---|---|
 | `mundo.js` | Escenario y personajes |
 | `motor.js` | Cámara, sonido, controles y marcador |
-| `minijuegos.js` | Los 13 minijuegos |
+| `minijuegos.js` | Los primeros 13 minijuegos |
+| `minijuegos2.js` | Otros 8 minijuegos |
+| `correr.js` | Reglas, botones y premios de cada minijuego |
 | `partida.js` | Tablero, turnos y reglas |
 | `malla.js` | Conexión entre teléfonos |
 | `red.js` | Salas, relevo y pantallas |

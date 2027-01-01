@@ -30,7 +30,7 @@ function atiende(){const otro=dirige();if(otro){const e=otro.presence.h.ep;if(e>
   if(Array.isArray(c.w)&&c.w[0]>(vistoW[p.peer]||0)){vistoW[p.peer]=c.w[0];let k=c.w[1];if(k==-1&&i<0)k=HUM.findIndex(h=>!h);if(WHO[k]&&bot(k)&&(i<0||modo=='sala')){if(i>=0)HUM[i]=null;HUM[k]=p.peer;i=k;WHO[k].idle=0;WHO[k].seen=T0;if(modo=='juego'&&want)pop(WHO[k],'¡Llegó!');hud()}}
   if(i<0)continue;const d=IN[i];
   if(sent[c.e]&&d.e!=c.e){d.e=c.e;LAG[i]+=(Math.min(.4,(T0-sent[c.e])/1e3)-LAG[i])*.15}
-  if(c.m==miniN){d.goal=Array.isArray(c.g)&&Number.isFinite(c.g[0])&&Number.isFinite(c.g[1])?{x:c.g[0]/100,z:c.g[1]/100}:null;if(d.mm!=miniN){d.mm=miniN;d.tt=c.t}if(c.t>d.tt){d.tap+=Math.min(6,c.t-d.tt);d.tt=c.t}d.hold=!!c.d;if(Array.isArray(c.a)){d.kid=c.a[0];d.ans=String(c.a[1]).slice(0,20)}}else d.hold=false;
+  if(c.m==miniN){d.goal=Array.isArray(c.g)&&Number.isFinite(c.g[0])&&Number.isFinite(c.g[1])?{x:c.g[0]/100,z:c.g[1]/100}:null;if(d.mm!=miniN){d.mm=miniN;d.tt=c.t}if(c.t>d.tt){d.tap+=Math.min(6,c.t-d.tt);d.tt=c.t}d.hold=!!c.d;d.y=Number.isFinite(c.y)?Math.max(.4,Math.min(8.4,c.y/100)):null;if(Array.isArray(c.a)){d.kid=c.a[0];d.ans=String(c.a[1]).slice(0,20)}}else{d.hold=false;d.y=null}
   if(Array.isArray(c.r))responde(i,c.r[0],c.r[1])}}
 function para(){jobs=[];if(cur)cur.on=false;cur=null;PQ=[null,null,null,null];giro=0;barajando=0;KY=null;teclas();WHO.forEach(w=>{w.busy=false;w.gira=false;w.win=0})}
 /* relevo */
@@ -69,7 +69,7 @@ function aplica(s,nuevo){HUM.forEach((_,i)=>{HUM[i]=typeof s.hm[i]=='string'?s.h
 let salta=0,focV=-1,snapF=0;
 function envia(){if(!room||now()-lastSend<66)return;lastSend=now();
  if(host){const h=estado();sent[h.n]=lastSend;delete sent[h.n-90];if(window.MIDE){const l=JSON.stringify(h).length;if(l>(MIDE.max||0)){MIDE.max=l;MIDE.en=cur?cur.k:view}}room.presence({h,c:null}).catch(()=>{})}
- else room.presence({c:{e:S?S.n:0,g:inp.goal?[I(inp.goal.x),I(inp.goal.z)]:0,m:S&&S.mi?S.mi[0]:-1,t:inp.taps,d:inp.hold?1:0,a:[inp.kid||0,inp.ans],r:ans,w:want}}).catch(()=>{})}
+ else room.presence({c:{e:S?S.n:0,g:inp.goal?[I(inp.goal.x),I(inp.goal.z)]:0,m:S&&S.mi?S.mi[0]:-1,t:inp.taps,d:inp.hold?1:0,a:[inp.kid||0,inp.ans],r:ans,w:want,...(cur&&cur.k=='vuelo'&&marcha(cur)&&WHO[me]?{y:I(WHO[me].jy)}:{})}}).catch(()=>{})}
 
 /* ================= pantallas ================= */
 let cardK='';
@@ -87,7 +87,7 @@ function sala(){modo='sala';['pl','top2'].forEach(i=>$(i).hidden=true);$('btn').
 function verSala(){const n=HUM.filter(Boolean).length;pon('s'+JSON.stringify([HUM,ROUNDS,lvl,host,aviso]),`<h2>Sala</h2><p class="cod">${esc(code)}</p><p>Los demás abren este mismo juego, escriben el código y tocan Entrar.</p><div class="q">${WHO.map((w,i)=>`<button data-w="${i}" style="--k:${w.k}"${marca(HUM[i]==self)}${HUM[i]&&HUM[i]!=self?' disabled':''}>${w.n}<small>${HUM[i]==self?'Tú':HUM[i]?'Jugador':'Bot'}</small></button>`).join('')}</div>${host?ops()+`<button class="b g" id="play">Empezar con ${n} ${n==1?'persona':'personas'}</button>`:`<p>${ROUNDS} rondas. ${esc(aviso||'Esperando a que empiece la partida…')}</p>`} ${WEB?`<button class="b" id="invita">Invitar</button> `:''}<button class="b" id="sale">Salir de la sala</button>`,e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sfx('tap');
  if(d.w!=null&&bot(+d.w)){if(host){HUM[HUM.indexOf(self)]=null;HUM[+d.w]=self}else want=[want[0]+1,+d.w]}if(d.r)ROUNDS=+d.r;if(d.l)lvl=+d.l;if(b.id=='sale')salir();if(b.id=='invita'){const url=location.origin+location.pathname+'?sala='+code;if(navigator.share)navigator.share({title:'Lanterumble',text:`Juega conmigo. Código: ${code}`,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{b.textContent='Enlace copiado'},()=>{})}if(b.id=='play'&&host){WHO.forEach(w=>w.idle=0);jugar()}})}
 async function jugar(ck){modo='juego';cardK='';$('card').hidden=true;['pl','top2'].forEach(i=>$(i).hidden=false);me=HUM.indexOf(self);evs=evs.slice(-4);if(!ck&&AUTO)t=0;await partida(ck);para();if(AUTO){window.DONE=(window.DONE||0)+1;jugar();return}online?sala():inicio()}
-function salir(m=''){if(online)salirRed();err=m;aviso='';inicio()}
+function salir(m=''){$('av').hidden=true;if(online)salirRed();err=m;aviso='';inicio()}
 
 /* dibuja la pregunta que le toca a este teléfono, o lo que espera */
 let btnK='',btnQ=0;function pantalla(){const ac_=$('pl').hidden;if(modo=='juego'&&ac_)['pl','top2'].forEach(i=>$(i).hidden=false);if(modo=='inicio')verInicio();else if(modo=='sala')verSala();

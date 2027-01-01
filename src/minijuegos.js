@@ -19,7 +19,7 @@ const pad=[];for(let i=0;i<16;i++){const m=new T.Mesh(tg,spotSide);m.receiveShad
 const setPad=(p,k)=>{p.k=k;p.m.material=[spotSide,spotSide,tileMat[k],spotSide,spotSide,spotSide]};
 const disc=new Build().add(cyl(1,1,.3,48),'#9fe8f5',[0,-.15,0]).add(cyl(.93,.93,.02,48),'#d9f8ff',[0,.01,0]).add(cyl(.5,.5,.02,40),'#b4effa',[0,.02,0]).mesh();arena.add(disc);
 const lan=WHO.map((w,i)=>{const g=new T.Group(),b=new Build().add(ball,w.k).add(cyl(.45,.45,.16,10),'#ffd23f',[0,.95,0]).add(cyl(.45,.45,.16,10),'#ffd23f',[0,-.95,0]).mesh(shine,false),r=new T.Mesh(new T.TorusGeometry(.95,.045,8,40),new T.MeshBasicMaterial({color:0xffffff}));g.add(b,r);g.b=b;g.r=r;arena.add(g);return g});
-function props(){nuevasPiezas(cur&&cur.k);const k=cur&&cur.k;drops.forEach(d=>d.m.visible=d.s.visible=k=='lluvia');tail.visible=k=='cola';abu.visible=k=='shh'||k=='ronca';laneM.visible=k=='shh'||k=='carrera';pad.forEach(p=>p.m.visible=k=='papel');disc.visible=k=='hielo'||k=='ronca';lan.forEach(l=>l.visible=k=='infla');drumTop.visible=!(cur&&cur.pit)}
+function props(){nuevasPiezas(cur&&cur.k);masPiezas(cur&&cur.k);const k=cur&&cur.k;drops.forEach(d=>d.m.visible=d.s.visible=k=='lluvia');tail.visible=k=='cola';abu.visible=k=='shh'||k=='ronca';laneM.visible=k=='shh'||k=='carrera';pad.forEach(p=>p.m.visible=k=='papel');disc.visible=k=='hielo'||k=='ronca';lan.forEach(l=>l.visible=k=='infla');drumTop.visible=!(cur&&cur.pit)}
 
 function choques(){
   for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=WHO[i],b=WHO[j];if(a.dead||b.dead)continue;const x=b.g.position.x-a.g.position.x,z=b.g.position.z-a.g.position.z,l=Math.hypot(x,z)||.01;if(l<1.15){const nx=x/l,nz=z/l,va=a.vx*nx+a.vz*nz,vb=b.vx*nx+b.vz*nz,s=(1.15-l)/2;a.g.position.x-=nx*s;a.g.position.z-=nz*s;b.g.position.x+=nx*s;b.g.position.z+=nz*s;const k=va-vb;if(k>0){const e=k*1.1+1.5;a.vx-=nx*e;a.vz-=nz*e;b.vx+=nx*e;b.vz+=nz*e;a.up=b.up=.6;if(k>1.5)say('hop')}}}}
@@ -124,35 +124,15 @@ const MINIS=[
  tick(dt){this.u+=dt;this.vuela(this.sd,this.m,this.u);if(!this.ph&&this.u>6.2){this.ph=1;this.T=7;const lo=this.m-Math.floor(Math.random()*4);this.op=[0,1,2,3].map(i=>lo+i);keys([2,...this.op]);msg('¿Cuántas eran?');WHO.forEach(w=>{w.rt=1+Math.random()*3;const e=Math.random()<.3*ease()+.05*this.r?(Math.random()<.5?1:-1):0;w.va=this.m+e})}
   if(this.ph==1){this.T-=dt;WHO.forEach((w,i)=>{if(w.r!=null)return;if(bot(i)){w.rt-=dt;if(w.rt<0)w.r=w.va}else{const a=respuesta(i);if(a)w.r=this.op[+a[0]]}if(w.r!=null)pop(w,'✓')});if(this.T<-.25||WHO.every(w=>w.r!=null)){keys(null);this.ph=2;this.T=2.4;msg(`Eran ${this.m}.`);WHO.forEach((w,i)=>{const e=w.r==null?9:Math.abs(w.r-this.m),g=[100,50,20][e]||0;w.sc+=g;pop(w,(w.r??'–')+' → +'+g);if(!e)w.up=1;say(e?'tap':'lamp',i)});hud()}}
   else if(this.ph==2&&(this.T-=dt)<0){if(this.r>=3)return true;this.mas()}return false},end(){keys(null)}},
-{k:'ronca',map:'abuelo',n:'El ronquido',r:'Al roncar, el abuelo jala aire y luego sopla. No dejes que te saque del charco.',c:'Toca o arrastra el dedo para resistir el viento. También puedes empujar.',cam:'cara',pit:1,life:1,objs:()=>[disc],st(){return[this.w>0?1:this.w<0?2:0]},see(s){abuM.map=abuF[0];abu.scale.setScalar(1+[0,-.03,.06][s[0]]+Math.sin(t*(s[0]?20:2))*.012)},
- init(){ring(2.4);this.L=5;disc.scale.set(5,1,5);this.w=0;this.T=2.2;this.d=1;WHO.forEach(w=>{w.vx=w.vz=0;w.pe=(.75+Math.random()*.3)/ease()**.5})},label:lifeLabel,
- tick(dt){this.L=Math.max(2.4,5-this.t*.065);disc.scale.set(this.L,1,this.L);if((this.T-=dt)<0){if(this.w){this.w=0;this.T=Math.max(.7,1.5-this.t*.02);msg('Silencio… prepárate.')}else{this.d=Math.random()<.75?-this.d:this.d;this.w=this.d*Math.min(11,5.2+this.t*.17);this.T=1.5+Math.random()*.8;say('snore');msg(this.d>0?'¡Sopla! Camina hacia él.':'¡Jala aire! Aléjate de él.')}}
-  this.see(this.st());WHO.forEach((w,i)=>{if(w.dead)return;const p=w.g.position;let a=dedo(i).goal;if(bot(i))a={x:Math.sin(t*.7+i*2)*1.2*w.pe,z:this.w?-Math.sign(this.w)*6:Math.cos(t*.6+i)*.9};w.mv=0;if(a){const x=a.x-p.x,z=a.z-p.z,l=Math.hypot(x,z);if(l>.25){const k=(bot(i)?8.6*w.pe:9.2)*dt*Math.min(1,l);w.vx+=x/l*k;w.vz+=z/l*k;w.mv=1;face2(w,Math.atan2(x,z),dt*9)}}
+{k:'ronca',map:'abuelo',n:'El ronquido',r:'Cuando el abuelo abre la boca, jala aire. Cuando se le inflan los cachetes, va a soplar. ¡No salgas del charco!',c:'Toca o arrastra el dedo para caminar en contra del viento. También puedes empujar.',cam:'cara',pit:1,life:1,objs:()=>[disc],
+ /* s: 0 duerme, 1 abre la boca, 2 jala aire, 3 cachetes inflados, 4 sopla */
+ st(){return[this.s]},see(s,dt){const k=s[0];abuM.map=k?abuR[k-1]:abuF[0];if(this.vs!=k){this.vs=k;this.vt=0}this.vt=(this.vt||0)+(dt||0);const q=dt?Math.min(1,dt*(k==4?14:5)):1,ti=k==3||k==4?Math.sin(t*38)*.014:0,a=[1+Math.sin(t*2)*.02,.93,1.13,1.2,.94][k],z=[0,-.5,-.9,-1.1,1.1][k],x=[-.16,-.24,-.3,-.26,-.04][k];this.va=(this.va||1)+(a-(this.va||1))*q;abu.scale.set(this.va+ti,this.va-ti,this.va);abu.position.z+=(-10.2+z-abu.position.z)*q;abu.rotation.x+=(x-abu.rotation.x)*q;
+  const g=k==4?.01:[.45+Math.sin(t*2)*.12,.6,Math.min(.95,.6+this.vt*.3),1,0][k];moco.scale.setScalar(Math.max(.01,moco.scale.x+(g-moco.scale.x)*(k==4?1:q)));viento.visible=k==2||k==4;if(viento.visible)sopla(k==4?1:-1)},
+ init(){ring(2.4);this.L=5;disc.scale.set(5,1,5);this.w=0;this.s=0;this.T=1.6;this.see([0],0);WHO.forEach(w=>{w.vx=w.vz=0;w.pe=(.75+Math.random()*.3)/ease()**.5})},label:lifeLabel,
+ tick(dt){this.L=Math.max(2.4,5-this.t*.065);disc.scale.set(this.L,1,this.L);if((this.T-=dt)<0){this.s=(this.s+1)%5;const f=5.2+this.t*.17,a=Math.max(.5,1-this.t*.012);this.w=[0,0,-1,0,1][this.s]*Math.min(11,f);this.T=[.7*a,.95*a,1.4+Math.random()*.9,.95*a,1.4+Math.random()*.9][this.s];
+   msg(['Duerme tranquilo…','Está abriendo la boca…','¡Jala aire! Aléjate de él.','¡Cachetes inflados! Va a soplar…','¡Sopla! Camina hacia él.'][this.s]);if(this.s==2)say('jala');if(this.s==4){say('sopla');ev('shake',.5)}if(this.s==1||this.s==3)say('tick')}
+  this.see(this.st(),dt);const av=[0,-1,-1,1,1][this.s];WHO.forEach((w,i)=>{if(w.dead)return;const p=w.g.position;let a=dedo(i).goal;if(bot(i))a={x:Math.sin(t*.7+i*2)*1.2*w.pe,z:this.w?-Math.sign(this.w)*6:-av*.9+Math.cos(t*.6+i)*.5};w.mv=0;if(a){const x=a.x-p.x,z=a.z-p.z,l=Math.hypot(x,z);if(l>.25){const k=(bot(i)?8.6*w.pe:9.2)*dt*Math.min(1,l);w.vx+=x/l*k;w.vz+=z/l*k;w.mv=1;face2(w,Math.atan2(x,z),dt*9)}}
    w.vz+=this.w*dt;const f=Math.exp(-dt*1.5);w.vx*=f;w.vz*=f;p.x+=w.vx*dt;p.z+=w.vz*dt});choques();WHO.forEach(w=>{const p=w.g.position;if(!w.dead&&Math.hypot(p.x,p.z)>this.L+.15)out(w,w.vx,w.vz,2)});
   return alive().length<=1||this.t>50}},
 ];
 let lastS=0;function clock(l){const s=Math.max(0,Math.ceil(l));if(s!=lastS){lastS=s;msg(`Quedan ${s} s`);if(s&&s<4)say('tick')}}
-/* ---------- botones de respuesta (figuras o números) ---------- */
-let KY=null,kyId=0,kyS='';function keys(k){KY=k?[++kyId,...k]:null;if(k)IN.forEach(x=>x.ans='');teclas()}
-function teclas(){const w=WHO[me],on=KY&&w&&!w.dead,s=on?JSON.stringify(KY):'';if(s==kyS)return;kyS=s;inp.ans='';inp.kid=KY?KY[0]:0;const b=$('key');b.hidden=!on;b.innerHTML='';if(!on)return;(KY[1]==1?SY:KY.slice(2,6)).forEach((x,i)=>{const e=document.createElement('button');e.className='k';e.textContent=x;if(KY[1]==1)e.style.background=sym[i][1];e.onclick=()=>{if(KY[1]==2&&inp.ans)return;inp.ans+=i;sfx(KY[1]==1?'n'+i:'tap');if(KY[1]==2)e.classList.add('si')};b.append(e)})}
-const respuesta=i=>{const d=dedo(i);return d===inp?(inp.kid==kyId?inp.ans:''):(d.kid==kyId?d.ans:'')};
-
-function miniTick(dt){const m=cur;if(!m||!m.on)return;const vivos=WHO.some((w,i)=>!bot(i)&&!w.dead),n=m.life&&!vivos&&!AUTO?2:1;for(let i=0;i<n&&m.on;i++){m.t+=dt;if(WHO.some((w,i)=>!bot(i)&&(dedo(i).tap||dedo(i).hold)))WHO.forEach((w,i)=>{if(!bot(i)&&(dedo(i).tap||dedo(i).hold))w.idle=0});const fin=m.tick(dt);m.post&&m.post();inp.tap=0;IN.forEach(x=>x.tap=0);if(fin){m.on=false;m.fin()}}}
-function falls(dt){for(const w of WHO)if(w.dead&&w.g.visible&&w.fv){const p=w.g.position;w.fv[1]-=20*dt;p.x+=w.fv[0]*dt;p.y+=w.fv[1]*dt;p.z+=w.fv[2]*dt;w.in_.rotation.x+=dt*6;if(p.y<-7)w.g.visible=false}}
-const limpia=()=>WHO.forEach(w=>{w.g.visible=true;w.g.scale.setScalar(.98);w.in_.position.y=0;w.in_.rotation.x=0;w.in_.scale.set(1,1,1);w.sc=0;w.dead=false;w.mv=0;w.jy=0;w.vy=0;w.tg=null;w.th=0;w.rt=0;w.a=null;w.win=0;w.lb='';w.fin=0;w.fv=null;w.up=0;w.held=w.soltó=false;w.s=0});
-/* deja el escenario listo para un minijuego; lo usan quien dirige y quienes reflejan */
-function escena(m){cur=m;inBoard=false;WHO.forEach(w=>arena.add(w.g));limpia();abu.scale.setScalar(1);stand.visible=conf.visible=false;props();look(m.cam,true)}
-/* textos aparte: los minijuegos usan nombres cortos para su propio estado */
-const TXT=MINIS.map(m=>({n:m.n,r:m.r,c:m.c}));let miniN=0;
-const PRIZE=[10,6,4,2];
-async function runMini(m){miniN++;m.on=false;m.t=0;escena(m);m.init();m.post&&m.post();keys(null);big('');msg('');hud();
- await pideTodos('regla',[MINIS.indexOf(m)],15);
- for(const s of['3','2','1']){big(s);say('tick');await wait(.6)}big('¡Ya!');say('go');ev('ya');IN.forEach(x=>{x.goal=null;x.tap=0;x.hold=false});msg(TXT[MINIS.indexOf(m)].r);m.init();
- if(m.k!='papel')wait(.5).then(()=>{if(bigS[0]=='¡Ya!')big('')});
- await new Promise(r=>{m.fin=r;m.on=true});m.end&&m.end();
- WHO.forEach(w=>{if(m.life&&!w.dead)w.sc=1e3;w.mv=0;w.place=0});WHO.forEach(w=>w.place=WHO.filter(o=>o.sc>w.sc).length);
- const win=WHO.filter(w=>w.place==0);win.forEach(w=>w.win=2.4);big('¡Fin!');WHO.forEach(w=>say(w.place?'lose':'win',w.id));
- msg(win.length>3?'¡Empate de todos!':win.length>1?`Empatan ${win.map(w=>w.n).join(' y ')}.`:`¡Gana ${win[0].n}!`);LOG&&LOG.push([m.k,win.map(w=>w.n).join('+'),+m.t.toFixed(1)]);
- await wait(2.2);big('');
- await pideTodos('puestos',WHO.map(w=>w.place),8);
- const ord=[...WHO].sort((a,b)=>a.place-b.place||Math.random()-.5).map(w=>w.id),pl=WHO.map(w=>w.place);cur=null;limpia();props();return[ord,pl]}
