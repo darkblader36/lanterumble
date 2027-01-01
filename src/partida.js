@@ -40,7 +40,7 @@ async function lucir(w){w.gira=true;ev('logro',w.id,'lucir');say('lamp');pop(w,p
 
 const price=i=>lampOf[i].own<0?10:15;
 async function farol(w,land){const L=lampOf[w.at],o=L.own;if(o==w.id){if(land)msg(`Este farol ya es de ${w.n}.`);return}
- const c=price(w.at),foe=o>=0?WHO[o]:null;if(foe&&foe.lock){pop(w,'🔒');msg(`El candado protege el farol de ${foe.n}.`);await wait(.7);return}
+ const c=price(w.at),foe=o>=0?WHO[o]:null;if(foe&&foe.lock){big('');msg('');ev('cerrado',w.id,o);LOG&&LOG.push(['cerrado',w.n]);await wait(2.3);return}
  if(w.coins<c){msg(`El farol cuesta ${c}. A ${w.n} le faltan ${c-w.coins}.`);if(!bot(w.id)){ev('falta',w.id,c,w.coins);await wait(1.9)}else if(land)await wait(.9);return}
  let yes;if(bot(w.id)){await wait(.5);yes=!foe||Math.random()<(best()[0]==foe||G.r>=ROUNDS-1?.9:.5)}else{msg(`${w.n} está frente a un farol…`);yes=(await pide(w.id,'farol',[],12)).v===1}
  if(!yes)return;

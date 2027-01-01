@@ -97,6 +97,7 @@ button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
 @media(max-height:480px){#card .q.cs{grid-template-columns:repeat(7,1fr)}#card .cs button,#card .cs button:nth-child(5){grid-column:auto;display:grid;grid-template-columns:1fr;justify-items:center;gap:0;padding:2px}.cs .ca{width:34px!important;height:34px!important;grid-row:auto}.cs b,.cs b:last-child{grid-row:auto;font-size:12.5px}.ms{grid-template-columns:repeat(7,1fr)}#card .ms button{height:66px}#card .ms b{font-size:11px}#card .ms .az{grid-column:auto;height:66px;flex-direction:column;gap:0}#card .ms .az b{font-size:12px}}
 @media(max-height:600px){.cd{padding:2px 6px 2px 12px;margin:2px 0 6px}.cd>span{display:flex;align-items:center;gap:10px}#card .cd .cod{font-size:25px}#card .cd .b{min-height:42px;padding-top:0;padding-bottom:0}#card.ini h3{margin:5px 0 4px}#card .q.cs{margin-bottom:5px}#card .mas{margin-top:6px}#card .pie{margin-top:6px}}
 @media(max-width:350px) and (max-height:600px){.cs .ca{width:31px!important;height:31px!important}#card .cs button{padding:2px}#card .ms button{height:54px}#card .ms .az{height:36px}#card .ms{gap:5px}.cab button{height:38px}#card .pie .b.g{min-height:50px}}
+#av .ob{width:54px;height:54px}
 </style></head><body>
 <canvas id="c" aria-label="Escena 3D del festival"></canvas>
 <div id="ui"><div><div id="pl" hidden></div><div id="top2" hidden><span id="rd"></span><span><button id="snd">Sonido: sí</button> <button id="quit">Salir</button></span></div></div>
@@ -783,7 +784,7 @@ let view='mapa',t=0,me=0,foc=0,cur=null,lvl=1,ROUNDS=8,shake=0,inBoard=false;
 const HUM=[null,null,null,null],LAG=[0,0,0,0];let self='yo',host=true,online=false;
 const bot=i=>HUM[i]==null,mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* sucesos breves (sonidos, textos, temblores): se ven aquí y se mandan a los demás teléfonos */
-let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},efecto(k,a){Object.hasOwn(EFE,k)&&EFE[k](a)},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
+let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},efecto(k,a){Object.hasOwn(EFE,k)&&EFE[k](a)},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},cerrado(i,o){conCandado(+i,+o)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
 function ev(k,...a){if(AUTO){if(k=='baraja')EV.baraja(...a);return}evs.push([++evId,k,...a]);if(evs.length>16)evs.shift();EV[k](...a)}
 const pop=(w,s)=>ev('pop',w.id,s),say=(k,i)=>ev('sfx',k,i);
 /* corrutinas sobre el reloj del juego: si la pantalla se apaga, la partida espera */
@@ -802,6 +803,9 @@ let avT=0;function letrero(i,o,n){const w=WHO[i],f=WHO[o],e=$('av');if(!w)return
 
 /* aviso pequeño: no alcanzan las monedas */
 function noAlcanza(c,n){const e=$('av');e.className='ch';e.style.setProperty('--k','#4a3585');e.innerHTML=`<i class="mon"></i><span><b>No te alcanza para este farol</b><small>Cuesta ${c} y tienes ${n}. Te ${c-n==1?'falta 1 moneda':`faltan ${c-n} monedas`}.</small></span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';clearTimeout(avT);avT=setTimeout(()=>e.hidden=true,2600);sfx('no')}
+
+/* el farol tiene candado. Lo ven todos, y cada quien lee lo que le toca */
+function conCandado(i,o){const w=WHO[i],f=WHO[o],e=$('av');if(!w||!f)return;e.style.setProperty('--k',f.k);e.className='ch';e.innerHTML=`${dib('candado')}<span><b>${o===me?'¡Tu candado funcionó!':`El farol de ${f.n} tiene candado`}</b><small>${o===me?`${w.n} no pudo comprarte el farol.`:i===me?`No puedes comprarlo hasta que ${f.n} vuelva a tirar.`:`${w.n} no puede comprarlo.`}</small></span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';clearTimeout(avT);avT=setTimeout(()=>e.hidden=true,2600);sfx(o===me?'lamp':'no')}
 
 /* ---------- sonido hecho con código ---------- */
 let ac=null,bus,mute=false;
@@ -941,12 +945,13 @@ function choques(){
 const sombra=(c,o=.35)=>{const s=new T.Mesh(new T.CircleGeometry(1,26),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));s.rotation.x=-PI/2;s.position.y=.05;arena.add(s);return s};
 const rockets=[];for(let i=0;i<9;i++){const m=new Build().add(cyl(.2,.2,.8,9),cols[i%5]).add(cone(.27,.42,9),'#fff6e4',[0,-.6,0],1,[PI,0,0]).add(cyl(.22,.22,.1,9),'#ffd23f',[0,.1,0]);for(let j=0;j<3;j++){const a=j*2.1;m.add(box,'#5b1a3f',[Math.cos(a)*.22,.45,Math.sin(a)*.22],[.16,.35,.05],[0,-a,0])}const o=m.mesh();arena.add(o);const b=new T.Mesh(ball2,new T.MeshBasicMaterial({color:cols[i%5],transparent:true,opacity:.75,depthWrite:false}));arena.add(b);rockets.push({m:o,b,s:sombra(0xe6397c,.45)})}
 const bug=new T.Group();{const b=new Build().add(ball2,'#fff27a',[0,0,0],[.26,.26,.34]).add(ball2,'#5b1a3f',[0,.02,.3],.17),w=new Build().add(ball2,'#d9f8ff',[.3,.14,0],[.3,.04,.17],[0,0,.4]).add(ball2,'#d9f8ff',[-.3,.14,0],[.3,.04,.17],[0,0,-.4]);bug.add(b.mesh(shine,false),w.mesh(shine,false),glows([[V(0,0,0),'#ffe45c']],4,.8));arena.add(bug)}
+const azules=[0,1,2].map(()=>{const g=new T.Group(),b=new Build().add(ball2,'#6fe3ff',[0,0,0],[.2,.2,.27]).add(ball2,'#2a3f9e',[0,.02,.24],.13).add(ball2,'#ffffff',[.24,.11,0],[.24,.03,.13],[0,0,.4]).add(ball2,'#ffffff',[-.24,.11,0],[.24,.03,.13],[0,0,-.4]);g.add(b.mesh(shine,false),glows([[V(0,0,0),'#5fd8ff']],2.4,.7));g.visible=false;arena.add(g);return g});
 const CE=[];for(let x=0;x<9;x++)for(let z=0;z<9;z++){const X=(x-4)*1.15,Z=(z-4)*1.15;if(Math.hypot(X,Z)<5)CE.push([X,Z])}
 const piso=new T.InstancedMesh(new T.BoxGeometry(1.08,.05,1.08),mat({vertexColors:false}),CE.length);{const o=new T.Object3D();CE.forEach(([x,z],i)=>{o.position.set(x,.03,z);o.updateMatrix();piso.setMatrixAt(i,o.matrix);piso.setColorAt(i,new T.Color('#fff6e4'))});piso.receiveShadow=true;piso.frustumCulled=false;arena.add(piso)}
 const WC=WHO.map(()=>new T.Color()),blanco=new T.Color('#fff6e4');tinte(()=>WHO.forEach((w,i)=>WC[i].set(w.k)));function pinta(i,o){piso.setColorAt(i,o<0?blanco:WC[o]);piso.instanceColor.needsUpdate=true}
 const notas=sym.map(([,c,d],i)=>{const m=new T.Mesh(new T.CylinderGeometry(1.15,1.25,.35,30),[spotSide,tileMat[i],spotSide]);m.position.set([-1.45,1.45,-1.45,1.45][i],.2,[-3.1,-3.1,-.4,-.4][i]);m.rotation.y=PI/2*0;arena.add(m);const g=glows([[V(0,.5,0),c]],9,.95);m.add(g);m.g=g;return m});
 const bichos=[];for(let i=0;i<13;i++){const g=new T.Group();g.add(new Build().add(ball2,'#fff27a',[0,0,0],.24).mesh(shine,false),glows([[V(0,0,0),'#ffe45c']],2.6,.8));arena.add(g);bichos.push(g)}
-function nuevasPiezas(k){rockets.forEach(r=>r.m.visible=r.b.visible=r.s.visible=k=='cohetes');bug.visible=k=='luci';piso.visible=k=='pinta';notas.forEach(n=>n.visible=k=='eco');bichos.forEach(b=>b.visible=k=='cuenta')}
+function nuevasPiezas(k){rockets.forEach(r=>r.m.visible=r.b.visible=r.s.visible=k=='cohetes');bug.visible=k=='luci';azules.forEach(g=>g.visible=k=='luci');piso.visible=k=='pinta';notas.forEach(n=>n.visible=k=='eco');bichos.forEach(b=>b.visible=k=='cuenta')}
 
 const MINIS=[
 {k:'lluvia',mover:4.8,objs:()=>drops.map(d=>d.m),post(){drops.forEach(d=>{const p=d.m.position;d.s.position.x=p.x;d.s.position.z=p.z;d.s.scale.setScalar(Math.max(.3,1.3-p.y*.1))})},n:'Lluvia de faroles',r:'Atrapa más faroles que nadie. El dorado vale 3.',c:'Toca o arrastra el dedo para mover a tu personaje.',cam:'mini',
@@ -1013,13 +1018,24 @@ const MINIS=[
   rockets.forEach(r=>{if(r.b.scale.x>.01)r.b.scale.multiplyScalar(Math.exp(-dt*6));if(!r.v)return;const p=r.m.position;p.y-=r.v*dt;if(p.y<.3){r.b.position.set(p.x,.4,p.z);r.b.scale.setScalar(1.3);r.v=0;say('hop');WHO.forEach(w=>{const x=w.g.position.x-p.x,z=w.g.position.z-p.z,l=Math.hypot(x,z);if(!w.dead&&l<1.15)out(w,x/(l||1)*5,z/(l||1)*5,9)});p.y=60}});
   WHO.forEach((w,i)=>{if(w.dead)return;const p=w.g.position;let a=dedo(i).goal;if(bot(i)){w.rt=(w.rt||0)-dt;if(w.rt<0){w.rt=(.16+Math.random()*.22)*ease();const R=rockets.filter(r=>r.v&&r.m.position.y<8);let b=null,bd=1e9;for(let k=0;k<7;k++){const an=Math.random()*7,d=k?1+Math.random()*1.6:0,q={x:p.x+Math.cos(an)*d,z:p.z+Math.sin(an)*d};if(Math.hypot(q.x,q.z)>AR-.7)continue;const c=d*.3+R.reduce((s,r)=>s+(Math.hypot(r.m.position.x-q.x,r.m.position.z-q.z)<1.6?9:0),0);if(c<bd){bd=c;b=q}}w.a=b}a=w.a}w.mv=0;if(a)go(w,a,bot(i)?4.1*gs():4.8,dt);rimClamp(p,AR-.5)});apart(1);
   return alive().length<=1||this.t>50}},
-{k:'luci',n:'La luciérnaga dorada',r:'Atrápala y huye con ella. Gana quien la cargue más tiempo.',c:'Toca o arrastra el dedo para moverte. Choca con quien la tenga para robársela.',cam:'mini',mover:4.7,objs:()=>[bug],
- init(){ring(3.6);this.left=28;this.own=-1;this.cool=0;this.q=0;bug.position.set(0,1,0);WHO.forEach(w=>{w.sg=0;w.ritmo=3.9+Math.random()*.4})},label:w=>w.sc.toFixed(1)+' s',
+{k:'luci',n:'La luciérnaga dorada',r:'Carga a la dorada y ganas 2 puntos por segundo, pero se escapa a los 5 segundos. Las azules valen 1 punto.',c:'Toca o arrastra el dedo para moverte. Choca con quien tenga a la dorada para robársela.',cam:'mini',mover:4.7,objs:()=>[bug,...azules],
+ init(){ring(3.6);this.left=30;this.own=-1;this.cool=.5;this.T=0;this.caz=-1;this.cz=0;bug.position.set(0,1,0);bug.scale.setScalar(1);this.to=V(0,1,0);this.z=azules.map((g,i)=>{g.position.set(0,-70,0);return{g,r:.3+i*.35,s:0}});WHO.forEach(w=>{w.sc=0;w.pt=0;w.ritmo=3.9+Math.random()*.4;w.emp=null;w.az=null})},label:w=>(w.sc||0)+' pts',
+ /* el punto más despejado: así el grupo se dispersa */
+ lejano(q){let b=null,bd=-1;for(let k=0;k<12;k++){const a=Math.random()*7,r=Math.sqrt(Math.random())*(AR-1.2),p=V(Math.cos(a)*r,1,Math.sin(a)*r),d=Math.min(...WHO.map(w=>lejos(w.g.position,p)))+(q?lejos(q,p)*.5:0);if(d>bd){bd=d;b=p}}return b},
+ empuja(c,menos,f){WHO.forEach(w=>{if(w==menos)return;const p=w.g.position,x=p.x-c.x,z=p.z-c.z,l=Math.hypot(x,z)||.1;if(l<2.2)w.emp=[x/l*f,z/l*f]})},
  tick(dt){this.left-=dt;this.cool-=dt;clock(this.left);const B=bug.position,o=WHO[this.own];
-  if(!o){this.q-=dt;if(this.q<0){this.q=.8;const a=Math.random()*7,r=Math.random()*3.6;this.to=V(Math.cos(a)*r,1,Math.sin(a)*r)}B.lerp(this.to,dt*1.6)}else{o.sc=Math.round((o.sc+dt)*1e3)/1e3;B.lerp(pv.copy(o.g.position).add(V(0,2.75,0)),Math.min(1,dt*14))}bug.rotation.y+=dt*3;
-  WHO.forEach((w,i)=>{const p=w.g.position;let a=dedo(i).goal;if(bot(i)){if(o==w){let x=0,z=0;WHO.forEach(k=>{if(k==w)return;const q=k.g.position,l=Math.max(.5,Math.hypot(p.x-q.x,p.z-q.z));x+=(p.x-q.x)/l**2;z+=(p.z-q.z)/l**2});const l=Math.hypot(x,z)||1,e=Math.hypot(p.x,p.z)/AR;a={x:p.x+x/l*2-p.x*e*e*.9+p.z*.35*e,z:p.z+z/l*2-p.z*e*e*.9-p.x*.35*e}}else a=o?o.g.position:B}w.mv=0;if(a)go(w,a,(bot(i)?w.ritmo*gs():4.7)*(o==w?.88:1),dt);rimClamp(p,AR-.5)});
-  if(this.cool<0)for(const w of mezcla(WHO)){if(w==o)continue;const q=o?o.g.position:B;if(Math.hypot(w.g.position.x-q.x,w.g.position.z-q.z)<1.12){this.own=w.id;this.cool=.9;w.up=1;say('lamp',w.id);if(o)say('lose',o.id);pop(w,'¡Mía!');break}}
-  apart(1);if((this.hh=(this.hh||0)-dt)<0){this.hh=.2;hud()}return this.left<=0}},
+  if(!o){B.lerp(this.to,Math.min(1,dt*2.6));B.y=1+Math.sin(this.t*5)*.15;if(lejos(B,this.to)<.25&&this.cool<-1.5){this.to=this.lejano(B);this.cool=0}bug.scale.setScalar(1)}
+  else{this.T+=dt;o.pt+=dt*2;while(o.pt>=1){o.pt--;o.sc++}B.lerp(pv.copy(o.g.position).add(V(0,2.75,0)),Math.min(1,dt*14));bug.scale.setScalar(this.T>3.7?1+Math.sin(this.T*24)*.3:1);if(this.T>5){this.own=-1;this.cool=.7;this.to=this.lejano(o.g.position);this.empuja(o.g.position,o,4);pop(o,'¡Se escapó!');say('sopla')}}
+  bug.rotation.y+=dt*3;
+  this.z.forEach((z,i)=>{const q=z.g.position;if(!z.s){if((z.r-=dt)<0){const a=this.lejano();z.s=1;q.set(a.x,.8,a.z);z.g.scale.setScalar(1)}return}q.y=.8+Math.sin(this.t*4+i*2)*.14;z.g.rotation.y+=dt*2;
+   const w=WHO.filter(w=>w!=WHO[this.own]&&lejos(w.g.position,q)<.85).sort((a,b)=>lejos(a.g.position,q)-lejos(b.g.position,q))[0];if(w){z.s=0;z.r=.9+Math.random()*.8;q.y=-70;w.sc++;w.up=.7;say('coin',w.id);pop(w,'+1')}});
+  /* solo un bot persigue a la dorada; los demás van por las azules */
+  if((this.cz-=dt)<0||this.caz==this.own){this.cz=1.6;const l=WHO.filter((w,i)=>bot(i)&&i!=this.own).map(w=>(w.dz=lejos(w.g.position,B)+Math.random()*2.5,w)).sort((a,b)=>a.dz-b.dz);this.caz=l.length?l[0].id:-1}
+  WHO.forEach((w,i)=>{const p=w.g.position;let a=dedo(i).goal;if(bot(i)){if(o==w){let x=0,z=0;WHO.forEach(k=>{if(k==w)return;const q=k.g.position,l=Math.max(.5,Math.hypot(p.x-q.x,p.z-q.z));x+=(p.x-q.x)/l**2;z+=(p.z-q.z)/l**2});const l=Math.hypot(x,z)||1,e=Math.hypot(p.x,p.z)/AR;a={x:p.x+x/l*2-p.x*e*e*.9+p.z*.35*e,z:p.z+z/l*2-p.z*e*e*.9-p.x*.35*e}}
+    else if(i==this.caz)a=o?o.g.position:B;else{w.rt=(w.rt||0)-dt;if(!w.az||!w.az.s||w.rt<0){w.rt=1;let b=null,bd=99;this.z.forEach(z=>{if(!z.s)return;const d=lejos(p,z.g.position)+(WHO.some(k=>k!=w&&k.az==z)?3:0)+Math.random()*ease();if(d<bd){bd=d;b=z}});w.az=b}a=w.az&&w.az.g.position}if(i==this.caz||o==w)w.az=null}
+   w.mv=0;if(a)go(w,a,(bot(i)?w.ritmo*gs():4.7)*(o==w?(this.cool>0?1.1:.8):1),dt);if(w.emp){p.x+=w.emp[0]*dt*2;p.z+=w.emp[1]*dt*2;w.emp=w.emp.map(v=>v*Math.exp(-dt*6));if(Math.hypot(...w.emp)<.3)w.emp=null}rimClamp(p,AR-.5)});
+  if(this.cool<0)for(const w of mezcla(WHO)){if(w==o)continue;const q=o?o.g.position:B;if(lejos(w.g.position,q)<(o?1.25:1)){this.own=w.id;this.cool=1.5;this.T=0;w.pt=0;w.up=1;w.emp=null;this.empuja(w.g.position,w,o?5:3);say('lamp',w.id);if(o)say('lose',o.id);pop(w,o?'¡Robada!':'¡Mía!');break}}
+  apart(1.1);if((this.hh=(this.hh||0)-dt)<0){this.hh=.2;hud()}return this.left<=0},end(){bug.scale.setScalar(1)}},
 {k:'pinta',n:'Pinta el tambor',r:'Cada casilla que pisas toma tu color. Gana quien tenga más al final.',c:'Toca o arrastra el dedo para moverte.',cam:'mini',mover:4.8,st(){return[this.c.map(o=>o+1).join('')]},see(s){const v=String(s[0]);if(v!=this.ls){this.ls=v;CE.forEach((_,i)=>pinta(i,Math.min(3,(+v[i]||0)-1)))}},
  init(){ring(3.4);this.left=24;this.c=CE.map(()=>-1);this.ls='';CE.forEach((_,i)=>pinta(i,-1));WHO.forEach(w=>{w.ritmo=3.7+Math.random()*.5;w.a=null})},label:w=>w.sc+' ▪',
  tick(dt){this.left-=dt;clock(this.left);WHO.forEach((w,i)=>{const p=w.g.position;let a=dedo(i).goal;if(bot(i)){w.rt=(w.rt||0)-dt;if(!w.a||w.rt<0||Math.hypot(w.a.x-p.x,w.a.z-p.z)<.2){w.rt=1.2;let b=null,bd=1e9;CE.forEach(([x,z],k)=>{const d=Math.hypot(x-p.x,z-p.z);if(this.c[k]==i||d<.4)return;const c=d+Math.random()*2.2*ease()-(this.c[k]>=0?.5:0);if(c<bd){bd=c;b={x,z}}});w.a=b}a=w.a}w.mv=0;if(a)go(w,a,bot(i)?w.ritmo*gs():4.8,dt);rimClamp(p,AR-.5)});apart(1);
@@ -1558,7 +1574,7 @@ async function lucir(w){w.gira=true;ev('logro',w.id,'lucir');say('lamp');pop(w,p
 
 const price=i=>lampOf[i].own<0?10:15;
 async function farol(w,land){const L=lampOf[w.at],o=L.own;if(o==w.id){if(land)msg(`Este farol ya es de ${w.n}.`);return}
- const c=price(w.at),foe=o>=0?WHO[o]:null;if(foe&&foe.lock){pop(w,'🔒');msg(`El candado protege el farol de ${foe.n}.`);await wait(.7);return}
+ const c=price(w.at),foe=o>=0?WHO[o]:null;if(foe&&foe.lock){big('');msg('');ev('cerrado',w.id,o);LOG&&LOG.push(['cerrado',w.n]);await wait(2.3);return}
  if(w.coins<c){msg(`El farol cuesta ${c}. A ${w.n} le faltan ${c-w.coins}.`);if(!bot(w.id)){ev('falta',w.id,c,w.coins);await wait(1.9)}else if(land)await wait(.9);return}
  let yes;if(bot(w.id)){await wait(.5);yes=!foe||Math.random()<(best()[0]==foe||G.r>=ROUNDS-1?.9:.5)}else{msg(`${w.n} está frente a un farol…`);yes=(await pide(w.id,'farol',[],12)).v===1}
  if(!yes)return;
@@ -1711,7 +1727,7 @@ const conPlazo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined
 const dirige=()=>{let b=null;if(room)for(const p of room.peers()){const h=p.presence.h;if(h&&Number.isFinite(h.ep)&&p.peer!=self&&(!b||h.ep>b.presence.h.ep||(h.ep==b.presence.h.ep&&p.peer<b.peer)))b=p}return b};
 async function entra(c,crear){const api=await conPlazo(lib,9000);if(!api)throw WEB?'No se pudo conectar. Revisa tu internet e inténtalo otra vez.':'No se pudo conectar. Abre el juego con tu sesión de Claude iniciada e inténtalo otra vez.';
  if(c.length!=4)throw'El código tiene 4 letras o números.';
- const r=await conPlazo(api.join('lante8-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
+ const r=await conPlazo(api.join('lante9-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
  let yo;for(let i=0;i<60&&!yo;i++){yo=r.peers().find(p=>p.sameTab);if(!yo)await duerme(100)}if(!yo){r.leave();throw'No hay conexión con la sala. Inténtalo otra vez.'}
  room=r;self=yo.peer;code=c;online=true;S=null;lastEv=0;miniVisto=-1;recvAt=now();want=[0,-1,-1];vistoW={};sent={};asiento=-1;gapAt=0;okDesde=now();HUM.fill(null);LAG.fill(0);
  r.onPeers(()=>{},()=>{room=null;if(modo!='inicio'){if(host){WHO.forEach((w,i)=>{if(HUM[i]&&HUM[i]!=self)HUM[i]=null});online=false}else salir('Se perdió la conexión con la sala.')}});

@@ -5,7 +5,7 @@ let view='mapa',t=0,me=0,foc=0,cur=null,lvl=1,ROUNDS=8,shake=0,inBoard=false;
 const HUM=[null,null,null,null],LAG=[0,0,0,0];let self='yo',host=true,online=false;
 const bot=i=>HUM[i]==null,mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* sucesos breves (sonidos, textos, temblores): se ven aquí y se mandan a los demás teléfonos */
-let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},efecto(k,a){Object.hasOwn(EFE,k)&&EFE[k](a)},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
+let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},efecto(k,a){Object.hasOwn(EFE,k)&&EFE[k](a)},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},cerrado(i,o){conCandado(+i,+o)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
 function ev(k,...a){if(AUTO){if(k=='baraja')EV.baraja(...a);return}evs.push([++evId,k,...a]);if(evs.length>16)evs.shift();EV[k](...a)}
 const pop=(w,s)=>ev('pop',w.id,s),say=(k,i)=>ev('sfx',k,i);
 /* corrutinas sobre el reloj del juego: si la pantalla se apaga, la partida espera */
@@ -24,6 +24,9 @@ let avT=0;function letrero(i,o,n){const w=WHO[i],f=WHO[o],e=$('av');if(!w)return
 
 /* aviso pequeño: no alcanzan las monedas */
 function noAlcanza(c,n){const e=$('av');e.className='ch';e.style.setProperty('--k','#4a3585');e.innerHTML=`<i class="mon"></i><span><b>No te alcanza para este farol</b><small>Cuesta ${c} y tienes ${n}. Te ${c-n==1?'falta 1 moneda':`faltan ${c-n} monedas`}.</small></span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';clearTimeout(avT);avT=setTimeout(()=>e.hidden=true,2600);sfx('no')}
+
+/* el farol tiene candado. Lo ven todos, y cada quien lee lo que le toca */
+function conCandado(i,o){const w=WHO[i],f=WHO[o],e=$('av');if(!w||!f)return;e.style.setProperty('--k',f.k);e.className='ch';e.innerHTML=`${dib('candado')}<span><b>${o===me?'¡Tu candado funcionó!':`El farol de ${f.n} tiene candado`}</b><small>${o===me?`${w.n} no pudo comprarte el farol.`:i===me?`No puedes comprarlo hasta que ${f.n} vuelva a tirar.`:`${w.n} no puede comprarlo.`}</small></span>`;e.hidden=false;e.style.animation='none';e.offsetWidth;e.style.animation='';clearTimeout(avT);avT=setTimeout(()=>e.hidden=true,2600);sfx(o===me?'lamp':'no')}
 
 /* ---------- sonido hecho con código ---------- */
 let ac=null,bus,mute=false;
