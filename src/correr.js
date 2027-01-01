@@ -18,7 +18,7 @@ async function runMini(m){miniN++;m.on=false;m.t=0;escena(m);m.init();m.post&&m.
  await new Promise(r=>{m.fin=r;m.on=true});m.end&&m.end();
  WHO.forEach(w=>{if(m.life&&!w.dead)w.sc=1e3;w.mv=0;w.place=0});WHO.forEach(w=>w.place=WHO.filter(o=>o.sc>w.sc).length);
  const win=WHO.filter(w=>w.place==0);win.forEach(w=>w.win=2.4);big('¡Fin!');WHO.forEach(w=>say(w.place?'lose':'win',w.id));
- msg(win.length>3?'¡Empate de todos!':win.length>1?`Empatan ${win.map(w=>w.n).join(' y ')}.`:`¡Gana ${win[0].n}!`);if(m.team&&win.length==2)msg(`¡Ganan ${win.map(w=>w.n).join(' y ')}!`);if(win.length<4)win.forEach(w=>ev('logro',w.id,'mini',m.team?1:0));LOG&&LOG.push([m.k,win.map(w=>w.n).join('+'),+m.t.toFixed(1)]);
+ msg(win.length>3?'¡Empate de todos!':win.length>1?`Empatan ${win.map(w=>w.n).join(' y ')}.`:`¡Gana ${win[0].n}!`);if((m.team&&win.length==2)||(m.solo&&win.length==3))msg(`¡Ganan ${listaN(win)}!`);if(win.length<4)win.forEach(w=>ev('logro',w.id,'mini',m.team||(m.solo&&w.te)?1:0));LOG&&LOG.push([m.k,win.map(w=>w.n).join('+'),+m.t.toFixed(1)]);
  await wait(2.2);big('');
- await pideTodos('puestos',WHO.map(w=>w.place),8);
- const ord=[...WHO].sort((a,b)=>a.place-b.place||Math.random()-.5).map(w=>w.id),pl=WHO.map(w=>w.place);cur=null;limpia();props();return[ord,pl]}
+ const pr=premios(m);await pideTodos('puestos',[...WHO.map(w=>w.place),...pr],8);
+ const ord=[...WHO].sort((a,b)=>a.place-b.place||Math.random()-.5).map(w=>w.id);cur=null;limpia();props();return[ord,pr]}

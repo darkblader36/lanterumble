@@ -5,7 +5,7 @@ let view='mapa',t=0,me=0,foc=0,cur=null,lvl=1,ROUNDS=8,shake=0,inBoard=false;
 const HUM=[null,null,null,null],LAG=[0,0,0,0];let self='yo',host=true,online=false;
 const bot=i=>HUM[i]==null,mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* sucesos breves (sonidos, textos, temblores): se ven aquí y se mandan a los demás teléfonos */
-let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
+let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n);if(i===me&&n>0)logra('monedas',+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},hojas(){if(BQ)BQ.v=1.9},efecto(k,a){Object.hasOwn(EFE,k)&&EFE[k](a)},logro(i,k,n){i===me&&logra(String(k),+n||0)},aviso(i,o,n){letrero(+i,+o,+n)},falta(i,c,n){i===me&&noAlcanza(+c,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
 function ev(k,...a){if(AUTO){if(k=='baraja')EV.baraja(...a);return}evs.push([++evId,k,...a]);if(evs.length>16)evs.shift();EV[k](...a)}
 const pop=(w,s)=>ev('pop',w.id,s),say=(k,i)=>ev('sfx',k,i);
 /* corrutinas sobre el reloj del juego: si la pantalla se apaga, la partida espera */
@@ -86,6 +86,7 @@ const yaw=()=>{const y=MAPAS[MAPA].ang[WHO[foc].at]*PI/12;return C.y+Math.atan2(
 function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
  mapa:tall?[1,1.1,92,V(3.5,-1,0)]:[.9,1.1,Math.max(56,66/Math.min(1.5,a)),V(1.5,0,0)],
  turno:tall?[yaw(),.84,16.5,V(0,1.1,0)]:[yaw(),.66,12.5,V(0,.9,0)],
+ centro:tall?[0,.3,27,V(0,4.4,0)]:[0,.2,19,V(0,4,0)],
  viaje:tall?[C.y,.5,36,V(0,1,0)]:[C.y,.42,27,V(0,1,0)],
  gente:tall?[0,.27,Math.min(21,9/a),V(0,1.1,0)]:[0,.13,11,V(0,1.1,0)],
  final:tall?[0,.2,Math.min(24,10.4/a),V(0,1.55,0)]:[0,.13,13,V(0,1.5,0)],
@@ -99,7 +100,7 @@ function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
  cara:tall?[0,.5,Math.min(34,15/a),V(0,1,-2)]:[0,.4,19,V(0,1.3,-2)]}[view];
  [W.y,W.p,W.d]=f;W.t.copy(f[3]);base=W.d;size()}
 const snap=()=>{C.y=W.y;C.p=W.p;C.d=W.d;C.t.copy(W.t)};
-function look(v,cut){const b=v=='mapa'||v=='turno'||v=='viaje';view=v;document.body.classList.toggle('fin',v=='final');world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
+function look(v,cut){const b=v=='mapa'||v=='turno'||v=='viaje'||v=='centro';view=v;document.body.classList.toggle('fin',v=='final');world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
 /* calidad automática: si el teléfono va lento, baja la resolución y luego las sombras */
 let q=0;const QR=[2,1.5,1.15,1];
 let pag='casa';function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.025:view=='final'?.2:view=='gente'?(inBoard===null?(pag=='casa'?(h<600?-.01:.02):.3):.16):.07):h*.05;cam.setViewOffset(w,h,view=='final'&&w>=h?w*.25:view=='perfil'&&w>=h?w*.31:0,view=='perfil'?(w<h?h*.27:0):o,w,h);cam.updateProjectionMatrix()}
@@ -127,7 +128,7 @@ function rimClamp(p,r){const l=Math.hypot(p.x,p.z);if(l>r){p.x*=r/l;p.z*=r/l}}
 function pose(w,i,dt){w.run+=((w.mv?1:0)-w.run)*Math.min(1,dt*10);const r=w.run,s=t*(r>.1?13:2.6)+i*1.7,b=Math.sin(s),up=w.up||0;w.feet.forEach((f,j)=>{const q=j?-1:1;f.position.z=.03+r*b*.26*q;f.position.y=.12+r*Math.max(0,Math.cos(s)*q)*.17});
  w.hands.forEach((h,j)=>{h.rotation.x=r*b*.9*(j?-1:1);const a=Math.min(1,up),o=w.win>0?Math.sin(t*11+j*1.5)*.16:0;h.rotation.z=h.e*(a*(1.62+o)+(r>.1?0:.06+b*.06));h.position.set(h.e*(.27+a*.1),.76+a*.06,.02+a*.2);h.scale.setScalar(1+a*.5)});w.he.position.y=1.38+(r>.1?0:b*.02);w.he.rotation.z=r>.1?0:Math.sin(t*1.3+i)*.05;w.up=Math.max(0,up-dt*2);
  if(w.win>0){w.win-=dt;w.up=1;w.in_.position.y=Math.abs(Math.sin(t*8))*.6}else if(!w.jy)w.in_.position.y=0;
- w.blink-=dt;const m=w.paint[w.blink<.13?1:0];if(w.f.material.map!=m)w.f.material.map=m;if(w.blink<0)w.blink=2+Math.random()*3}
+ w.blink-=dt;const m=w.paint[w.blink<.13?1:0];if(w.f.material.map!=m)w.f.material.map=m;if(w.blink<0)w.blink=2+Math.random()*3;w.vive&&w.vive(w,dt)}
 
 /* confeti */
 const conf=new T.InstancedMesh(new T.PlaneGeometry(.16,.24),new T.MeshBasicMaterial({side:T.DoubleSide}),110),cd=[],co=new T.Object3D();{for(let i=0;i<110;i++){cd.push([(rnd()-.5)*11,rnd()*9,(rnd()-.5)*8,1+rnd()*1.6,rnd()*6]);conf.setColorAt(i,new T.Color(cols[i%5]))}conf.visible=false;conf.frustumCulled=false;arena.add(conf)}

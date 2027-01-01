@@ -24,11 +24,13 @@ const ROPA=[
 {k:'mochila',z:'e',n:'Mochila de aventura',f(b){b.add(ball,'#16a39b',[0,.6,-.45],[.33,.35,.22]).add(box,'#0d7f78',[0,.72,-.5],[.5,.06,.36]).add(ball,'#ffc21a',[0,.48,-.6],[.2,.16,.12]).add(box,'#fff6e4',[0,.53,-.715],[.16,.03,.02]).add(cyl(.1,.1,.62,16),'#ff5d8f',[0,.98,-.43],1,[0,0,PI/2]);for(const e of[-1,1])b.add(ball2,'#ffe9f0',[e*.31,.98,-.43],[.03,.07,.07]).add(taper([V(e*.24,.88,-.3),V(e*.3,.93,.02),V(e*.3,.72,.33),V(e*.33,.45,.3),V(e*.36,.4,-.1)],.04,.035,18,7),'#0d7f78')}}];
 const RZ=['z','l','c','e'],RZN={z:'Cabeza',l:'Lentes',c:'Cuello',e:'Espalda'},RK=Object.fromEntries(ROPA.map((o,i)=>[o.k,i]));
 /* ajustes para cada cabeza: [alto, tamaño] */
-const TALLA=[[0,1],[0,1],[0,1],[.02,1.06]];
+const TALLA=[[0,1],[0,1],[0,1],[.02,1.06],[0,1],[0,1],[0,1]];
 function pieza(o,i){const b=new Build(),s=new Build(),g=new T.Group();o.f(b,s);g.add(toon(b));if(s.p.length)g.add(s.mesh(shine,false));if(o.g)g.rotation.set(...o.g);if(o.z=='z'&&TALLA[i]){g.position.y=TALLA[i][0];g.scale.setScalar(TALLA[i][1])}return g}
 /* un atuendo es un texto corto: las claves separadas por puntos, p. ej. "corona.capa" */
+/* qué tan alto queda la punta del gorro, sin contar el ala */
+const copa=g=>{let y=0;const v=V(0,0,0);g.updateMatrixWorld(true);g.traverse(m=>{const p=m.geometry&&m.geometry.attributes.position;if(p)for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);if(Math.hypot(v.x,v.z)<.2)y=Math.max(y,v.y)}});return y};
 const limpiaRopa=s=>{const v={};String(s||'').split('.').forEach(k=>{const o=ROPA[RK[k]];if(o&&Object.hasOwn(RK,k))v[o.z]=k});return RZ.map(z=>v[z]).filter(Boolean).join('.')};
-function viste(w,s){s=limpiaRopa(s);if((w.ropa||'')==s)return false;w.ropa=s;(w.puesto||[]).forEach(g=>{g.parent.remove(g);g.traverse(m=>{const q=hulls.indexOf(m);if(q>=0)hulls.splice(q,1);m.geometry&&m.geometry.dispose()})});w.puesto=s?s.split('.').map(k=>{const o=ROPA[RK[k]],g=pieza(o,w.id);(o.z=='z'||o.z=='l'?w.he:w.in_).add(g);return g}):[];return true}
+function viste(w,s){s=limpiaRopa(s);if((w.ropa||'')==s)return false;w.ropa=s;let alto=0;(w.puesto||[]).forEach(g=>{g.parent.remove(g);g.traverse(m=>{const q=hulls.indexOf(m);if(q>=0)hulls.splice(q,1);m.geometry&&m.geometry.dispose()})});w.puesto=s?s.split('.').map(k=>{const o=ROPA[RK[k]],g=pieza(o,w.c);if(o.z=='z')alto=copa(g);(o.z=='z'||o.z=='l'?w.he:w.in_).add(g);return g}):[];w.nar0=alto?alto-.03:undefined;w.alto_=alto;return true}
 
 /* icono de cada pieza para el guardarropa */
 function fotoRopa(o){const g=pieza(o,0),c=new T.Box3().setFromObject(g),m=c.getCenter(V(0,0,0)),d=c.getSize(V(0,0,0)),q=new T.Group();g.position.sub(m);q.add(g);const r=foto3d(q,Math.max(d.x,d.y)*2.15+d.z*.5,0,o.z=='z'?.22:.08,o.k=='capa'||o.k=='mochila'?PI-.45:o.k=='alas'?.2:-.3);g.traverse(x=>{const k=hulls.indexOf(x);if(k>=0)hulls.splice(k,1);x.geometry&&x.geometry.dispose()});return r.toDataURL()}

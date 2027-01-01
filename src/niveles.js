@@ -7,10 +7,10 @@ function nivel(x){let n=1;while(x>=costo(n)&&n<99){x-=costo(n);n++}return{n,x,de
 const soloMias=(r,x)=>r.split('.').filter(k=>!NIV[k]||NIV[k]<=nivel(x).n).join('.'),tengo=k=>!NIV[k]||NIV[k]<=nivel(PF.x).n;
 let prenda='';
 /* retos: [clave, meta, texto, experiencia] */
-const RETOS=[['mini',3,'Gana 3 minijuegos',40],['equipo',1,'Gana un minijuego en equipo',35],['farol',4,'Enciende 4 faroles',35],['robo',1,'Cómprale un farol a un rival',35],['partida',2,'Termina 2 partidas',45],['podio',1,'Termina una partida en 1.º o 2.º lugar',40],['tienda',2,'Compra 2 objetos en el puesto',30],['monedas',50,'Gana 50 monedas',35],['lucir',2,'Lúcete 2 veces en tu turno',25],['abuelo',1,'Termina una partida en El lomo del abuelo',35],['taller',1,'Termina una partida en El taller de Jack',35],['mapo',1,'Termina una partida en El bosque de Mapo',35]];
+const RETOS=[['mini',3,'Gana 3 minijuegos',40],['equipo',1,'Gana un minijuego en equipo',35],['farol',4,'Enciende 4 faroles',35],['robo',1,'Cómprale un farol a un rival',35],['partida',2,'Termina 2 partidas',45],['podio',1,'Termina una partida en 1.º o 2.º lugar',40],['tienda',2,'Compra 2 objetos en el puesto',30],['monedas',50,'Gana 50 monedas',35],['lucir',2,'Lúcete 2 veces en tu turno',25],['abuelo',1,'Termina una partida en El lomo del abuelo',35],['taller',1,'Termina una partida en El taller de Jack',35],['mapo',1,'Termina una partida en El bosque de Mapo',35],['feria',1,'Termina una partida en La Feria de Papel',35],['cueva',1,'Termina una partida en La Cueva de Cristal',35],['termas',1,'Termina una partida en Las Aguas Termales',35]];
 const fecha=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
 /* los mismos tres para todos cada día: uno de minijuegos, uno de tablero y uno de partidas */
-function delDia(f=fecha()){const[a,m,d]=f.split('-').map(Number),n=Math.round(Date.UTC(a,m-1,d)/864e5),de=(l,k)=>l[(n*k+(n>>2))%l.length];return[de([0,1,6,7],1),de([2,3,8],1),de([4,5,9,10,11],1)]}
+function delDia(f=fecha()){const[a,m,d]=f.split('-').map(Number),n=Math.round(Date.UTC(a,m-1,d)/864e5),de=(l,k)=>l[(n*k+(n>>2))%l.length];return[de([0,1,6,7],1),de([2,3,8],1),de([4,5,9,10,11,12,13,14],1)]}
 function hoy(){const f=fecha();if(PF.d.f!=f)PF.d={f,p:[0,0,0],c:0};return delDia(f)}
 const retosListos=()=>{const l=hoy();return l.filter((r,i)=>PF.d.p[i]>=RETOS[r][1]).length};
 /* PARTE: lo ganado en la partida que se está jugando */
