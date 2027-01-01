@@ -333,11 +333,13 @@ const foto3d=(()=>{const s=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,30),d
   const r=document.createElement('canvas');r.width=r.height=N;r.getContext('2d').putImageData(a,0,0);return r}})();
 const CARA=WHO.map(w=>{const p=w.he.parent,y=w.he.position.y;w.he.position.y=0;const c=foto3d(w.he,4.9,.08,.04,-.12);w.he.rotation.set(0,0,0);w.he.position.y=y;p.add(w.he);return c});
 /* el farol comprado lleva la cara de su dueño */
-const caraMat=WHO.map((w,i)=>{const t=tex(192,192,x=>{x.beginPath();x.arc(96,96,92,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(96,96,81,0,7);x.fillStyle=w.k;x.fill();x.fillStyle='#ffffff40';x.beginPath();x.arc(96,96,64,0,7);x.fill();x.save();x.beginPath();x.arc(96,96,84,0,7);x.clip();x.drawImage(CARA[i],6,4,180,180);x.restore()});return new T.SpriteMaterial({map:t,alphaTest:.35,fog:false})});
+const caraMat=WHO.map((w,i)=>{const t=tex(192,192,x=>{x.beginPath();x.arc(96,96,92,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(96,96,81,0,7);x.fillStyle=w.k;x.fill();x.fillStyle='#ffffff40';x.beginPath();x.arc(96,96,64,0,7);x.fill();x.save();x.beginPath();x.arc(96,96,84,0,7);x.clip();x.drawImage(CARA[i],6,4,180,180);x.restore()});const m=new T.SpriteMaterial({map:t,alphaTest:.35,fog:false});
+ /* se dibuja como si estuviera un poco más cerca: ni la tapa ni el poste del farol cubren la cara */
+ m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <logdepthbuf_vertex>','vec4 cerca=projectionMatrix*(mvPosition+vec4(0.,0.,.9,0.));gl_Position.z=cerca.z/cerca.w*gl_Position.w;\n#include <logdepthbuf_vertex>')};return m});
 function caraFarol(i){const L=lampOf[i],on=L.own>=0;if(!L.s){if(!on)return;L.s=new T.Sprite(caraMat[L.own]);L.s.position.copy(L.m.position);L.s.position.y+=.06;L.z=0;L.m.parent.add(L.s)}if(on&&L.s.material!=caraMat[L.own]){L.s.material=caraMat[L.own];L.z=0}L.s.visible=on;L.m.visible=!on;if(!on)L.z=0}
 /* de lejos la cara crece y se aparta del camino: se reconoce en el mapa completo sin tapar fichas */
-const cd1=V(0,0,0),cd2=V(0,0,0);function crecenCaras(dt){const lejos=view=='mapa'?1:0;for(const i of LAMPS){const L=lampOf[i];if(!L.s||L.own<0)continue;const q=Math.min(1,dt*7),m=L.m.position,a=spots[i];L.z+=((lejos?2.3:1.3)-L.z)*q;L.q=(L.q??lejos)+(lejos-(L.q??lejos))*q;L.s.scale.setScalar(Math.max(.01,L.z));
- cd1.set(m.x-a.x,0,m.z-a.z).normalize().multiplyScalar(.9*L.q);cd2.copy(cam.position).sub(m).normalize().multiplyScalar(.5*(1-L.q));L.s.position.set(m.x+cd1.x+cd2.x,m.y+.05-2.1*L.q+cd2.y,m.z+cd1.z+cd2.z)}}
+const cd1=V(0,0,0);function crecenCaras(dt){const lejos=view=='mapa'?1:0;for(const i of LAMPS){const L=lampOf[i];if(!L.s||L.own<0)continue;const q=Math.min(1,dt*7),m=L.m.position,a=spots[i];L.z+=((lejos?2.3:1.3)-L.z)*q;L.q=(L.q??lejos)+(lejos-(L.q??lejos))*q;L.s.scale.setScalar(Math.max(.01,L.z));
+ cd1.set(m.x-a.x,0,m.z-a.z).normalize().multiplyScalar(.9*L.q);L.s.position.set(m.x+cd1.x,m.y+.05-2.1*L.q,m.z+cd1.z)}}
 
 /* objetos de la tienda */
 const peri=(a,b,x=0)=>new Build().add(cyl(.62,.62,.72,6),a,[x,.1,0]).add(cone(.62,.6,6),b,[x,-.56,0],1,[PI,0,0]).add(cyl(.1,.1,.55,10),'#fff6e4',[x,.72,0]).add(ball2,'#3fd9d0',[x,1.02,0],.17).add(cyl(.64,.64,.09,6),'#ffffff',[x,.42,0]);
