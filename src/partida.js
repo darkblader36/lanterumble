@@ -1,5 +1,5 @@
 /* ================= tablero y partida ================= */
-const LOG=AUTO?(window.LOG=[]):null,START=[1,9,17,29],SEQ0=seq.join(''),LAMPS=Object.keys(lampOf).map(Number),MAPA='abuelo';
+const LOG=AUTO?(window.LOG=[]):null,LAMPS=Object.keys(lampOf).map(Number);
 const grey=new T.Color('#8c7fae');
 function paintLamp(i){const L=lampOf[i],on=L.own>=0;L.m.material.color.copy(on?new T.Color(WHO[L.own].k).lerp(new T.Color('#fff'),.25):grey);L.g.visible=on;if(on){L.g.geometry.attributes.color.setXYZ(0,...new T.Color(WHO[L.own].k).toArray());L.g.geometry.attributes.color.needsUpdate=true}}
 const cuentaFaroles=()=>WHO.forEach(w=>w.lamps=LAMPS.filter(k=>lampOf[k].own==w.id).length);
@@ -10,8 +10,8 @@ const best=()=>[...WHO].sort((a,b)=>b.lamps-a.lamps||b.coins-a.coins);
    Viajan como tipo y números; cada teléfono arma su propio texto. */
 const nom=w=>w.n+(w.id==me?' (tú)':'');
 const ASKS={
- como:()=>({h:'Cómo se gana',b:'<ol><li>Jueguen un minijuego para ganar monedas.</li><li>Por turnos, giren la perinola y avancen. El mejor del minijuego tira primero.</li><li>Paguen para encender faroles de su color.</li></ol><p>Quien tenga más faroles al final gana. El abuelo duerme… casi siempre.</p>',o:[{t:'¡A jugar!',v:1,g:1}]}),
- regla:p=>{const m=MINIS[p[0]],x=TXT[p[0]];return m&&{h:x.n,b:`<p>${x.r}</p><p>${x.c}</p>${m.map?'<p><small>Solo en el lomo del abuelo</small></p>':''}`,o:[{t:'¡Listo!',v:1,g:1}]}},
+ como:()=>({h:'Cómo se gana',b:'<ol><li>Jueguen un minijuego para ganar monedas.</li><li>Por turnos, giren la perinola y avancen. El mejor del minijuego tira primero.</li><li>Paguen para encender faroles de su color.</li></ol><p>Quien tenga más faroles al final gana. '+MAPAS[MAPA].tip+'</p>',o:[{t:'¡A jugar!',v:1,g:1}]}),
+ regla:p=>{const m=MINIS[p[0]],x=TXT[p[0]];return m&&{h:x.n,b:`<p>${x.r}</p><p>${x.c}</p>${m.map?`<p><small>Solo en ${MAPAS[m.map].n}</small></p>`:''}`,o:[{t:'¡Listo!',v:1,g:1}]}},
  puestos:p=>({h:'Resultado',b:`<table>${[...WHO].sort((a,b)=>p[a.id]-p[b.id]).map(w=>`<tr class="${w.id==me?'yo':''}"><td>${+p[w.id]+1}.º</td><td>${nom(w)}</td><td>+${PRIZE[p[w.id]]} monedas</td></tr>`).join('')}</table>`,o:[{t:'Al festival',v:1,g:1}]}),
  tirar:(p,w)=>({bar:1,m:p[1]?`¡Tu turno! Hay un farol a ${+p[1]} ${p[1]==1?'casilla':'casillas'}.`:'¡Tu turno! Gira la perinola.',o:[...(p[0]?[]:w.items.map(k=>({t:`${ITEMS[k].i} ${ITEMS[k].n}<small>${ITEMS[k].d}</small>`,v:k}))),{t:'💃 Lucirse',v:'g'},{t:'Girar la perinola',v:0,g:1}]}),
  numero:()=>({bar:1,m:'Elige tu número.',o:[1,2,3,4,5,6].map(n=>({t:n,v:n,g:1}))}),
@@ -45,7 +45,7 @@ async function tienda(w){if(G.r>=ROUNDS||w.items.length>=2||w.coins<5)return;con
  let k=0;if(bot(w.id)){const o=ks.filter(k=>ITEMS[k].p<=w.coins-(Math.random()<.35?0:10)&&!w.items.includes(k));if(o.length)k=pick(o)}
  else{msg(`${w.n} está viendo el puesto…`);k=(await pide(w.id,'tienda',[],15)).v}
  if(k){w.items.push(k);coins(w,-ITEMS[k].p);pop(w,ITEMS[k].i);msg(`${w.n} compró: ${ITEMS[k].n}.`);LOG&&LOG.push(['compra',w.n,k]);await wait(.9)}}
-async function casilla(w){const k=seq[w.at],n=w.n;w.up=1;
+async function casilla(w){const k=seq[w.at],n=w.n;w.up=1;if(k=='p')return tubo(w);
  if(k=='m'){coins(w,3);msg(`${n} gana 3 monedas.`)}else if(k=='v'){coins(w,-2);msg(`El viento le quita monedas a ${n}.`)}
  else if(k=='s'){const r=Math.random();if(r<.5||(w.items.length>=2&&r<.8)){coins(w,5);msg(`¡Sorpresa! ${n} gana 5 monedas.`)}else if(r<.8){const i=pick(Object.keys(ITEMS));w.items.push(i);hud();pop(w,ITEMS[i].i);say('coin');msg(`¡Sorpresa! Le regalan a ${n}: ${ITEMS[i].n}.`)}else{const rich=WHO.filter(o=>o!=w&&o.coins>0);rich.forEach(o=>coins(o,-1));coins(w,rich.length);msg(`¡Sorpresa! Cada rival le da una moneda a ${n}.`)}}}
 /* al pasar por un farol o un puesto se puede parar a comprar */
@@ -80,17 +80,17 @@ async function abuelo(){toBoard('mapa');msg('¡El abuelo se está moviendo!');aw
 
 /* ---------- la partida avanza por pasos; cada paso se guarda para poder retomarlo en otro teléfono ---------- */
 const PH=['inicio','abuelo','mini','turno','fin'],IK=Object.keys(ITEMS);let G=null,CK=null;
-const guarda=()=>CK=[G.r,G.ph,G.k,G.ord,G.bag,G.evq,ROUNDS,lvl,seq.join(''),LAMPS.map(i=>lampOf[i].own),WHO.map(w=>[w.at,w.coins,w.lock?1:0,w.idle||0,...w.items.map(k=>IK.indexOf(k))])];
-function carga(c){G={r:+c[0],ph:+c[1],k:+c[2],ord:c[3].map(Number),bag:c[4].map(Number).filter(i=>MINIS[i]),evq:c[5].map(Number)};ROUNDS=+c[6];lvl=+c[7];String(c[8]).split('').forEach((k,i)=>i<N&&KIND[k]&&setKind(i,k));LAMPS.forEach((i,n)=>{const o=+c[9][n];lampOf[i].own=o>=0&&o<4?o:-1;paintLamp(i)});
+const guarda=()=>CK=[G.r,G.ph,G.k,G.ord,G.bag,G.evq,ROUNDS,lvl,seq.join(''),LAMPS.map(i=>lampOf[i].own),WHO.map(w=>[w.at,w.coins,w.lock?1:0,w.idle||0,...w.items.map(k=>IK.indexOf(k))]),MAPK.indexOf(MAPA)];
+function carga(c){ponMapa(MAPK[c[11]|0]);G={r:+c[0],ph:+c[1],k:+c[2],ord:c[3].map(Number),bag:c[4].map(Number).filter(i=>MINIS[i]),evq:c[5].map(Number)};ROUNDS=+c[6];lvl=+c[7];String(c[8]).split('').forEach((k,i)=>i<N&&KIND[k]&&setKind(i,k));LAMPS.forEach((i,n)=>{const o=+c[9][n];lampOf[i].own=o>=0&&o<4?o:-1;paintLamp(i)});
  WHO.forEach((w,i)=>{const p=c[10][i];w.at=+p[0]%N;w.coins=+p[1];w.lock=!!p[2];w.idle=+p[3];w.items=p.slice(4).map(k=>IK[k]).filter(Boolean)});cuentaFaroles()}
-let bolsa=[];/* los minijuegos no se repiten hasta que salieron todos, aunque empiece otra partida */
+const bolsas={};/* los minijuegos no se repiten hasta que salieron todos, aunque empiece otra partida */
 const nuevaBolsa=()=>mezcla(MINIS.map((m,i)=>!m.map||m.map==MAPA?i:-1).filter(i=>i>=0));
 const ronda=()=>$('rd').textContent=`Ronda ${G.r} de ${ROUNDS}`;
-async function partida(ck){barajando=0;if(ck)carga(ck);else carga([1,0,0,[0,1,2,3],bolsa.length?bolsa:nuevaBolsa(),[],ROUNDS,lvl,SEQ0,LAMPS.map(()=>-1),START.map(a=>[a,10,0,0])]);
+async function partida(ck){barajando=0;if(ck)carga(ck);else carga([1,0,0,[0,1,2,3],bolsas[MAPA]?.length?bolsas[MAPA]:nuevaBolsa(),[],ROUNDS,lvl,SEQ0,LAMPS.map(()=>-1),MAPAS[MAPA].ini.map(a=>[a,10,0,0]),MAPK.indexOf(MAPA)]);
  cur=null;limpia();props();keys(null);stand.visible=conf.visible=false;giro=0;big('');msg('');hudS='';toBoard('mapa');
- for(;;){guarda();bolsa=G.bag;ronda();const ph=PH[G.ph];
+ for(;;){guarda();bolsas[MAPA]=G.bag;ronda();const ph=PH[G.ph];
   if(ph=='inicio'){await pideTodos('como',[],30);G.ph=1}
-  else if(ph=='abuelo'){big(G.r==ROUNDS?'¡Última ronda!':`Ronda ${G.r}`);msg('');await wait(1.4);big('');if(G.r>2&&G.r%2)await abuelo();G.ph=2}
+  else if(ph=='abuelo'){big(G.r==ROUNDS?'¡Última ronda!':`Ronda ${G.r}`);msg('');await wait(1.4);big('');if(G.r>2&&G.r%2)await(MAPA=='taller'?averia:abuelo)();G.ph=2}
   else if(ph=='mini'){if(!G.bag.length)G.bag=nuevaBolsa();const k=G.bag.pop(),[ord,pl]=await runMini(MINIS[k]);G.ord=ord;G.k=0;G.ph=3;toBoard('mapa');msg('Premios del minijuego');WHO.forEach(w=>coins(w,PRIZE[pl[w.id]]));await wait(1.6)}
   else if(ph=='turno'){await turno(G.ord[G.k]);if(++G.k>3){G.k=0;const b=best();look('mapa');msg(G.r>=ROUNDS?'¡Terminó la última ronda!':b[0].lamps==b[1].lamps?`Van empatados con ${b[0].lamps} faroles.`:`${b[0].n} va ganando con ${b[0].lamps} ${b[0].lamps==1?'farol':'faroles'}.`);await wait(2.4);G.ph=++G.r>ROUNDS?4:1}}
   else return final()}}

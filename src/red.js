@@ -8,11 +8,11 @@ const conPlazo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(undefined
 const dirige=()=>{let b=null;if(room)for(const p of room.peers()){const h=p.presence.h;if(h&&Number.isFinite(h.ep)&&p.peer!=self&&(!b||h.ep>b.presence.h.ep||(h.ep==b.presence.h.ep&&p.peer<b.peer)))b=p}return b};
 async function entra(c,crear){const api=await conPlazo(lib,9000);if(!api)throw WEB?'No se pudo conectar. Revisa tu internet e inténtalo otra vez.':'No se pudo conectar. Abre el juego con tu sesión de Claude iniciada e inténtalo otra vez.';
  if(c.length!=4)throw'El código tiene 4 letras o números.';
- const r=await conPlazo(api.join('fest-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
+ const r=await conPlazo(api.join('lante3-'+c.toLowerCase()).catch(()=>null),11000);if(!r)throw'No se pudo abrir la sala. Inténtalo otra vez.';
  let yo;for(let i=0;i<60&&!yo;i++){yo=r.peers().find(p=>p.sameTab);if(!yo)await duerme(100)}if(!yo){r.leave();throw'No hay conexión con la sala. Inténtalo otra vez.'}
  room=r;self=yo.peer;code=c;online=true;S=null;lastEv=0;miniVisto=-1;recvAt=now();want=[0,-1];vistoW={};sent={};asiento=-1;gapAt=0;okDesde=now();HUM.fill(null);LAG.fill(0);
  r.onPeers(()=>{},()=>{room=null;if(modo!='inicio'){if(host){WHO.forEach((w,i)=>{if(HUM[i]&&HUM[i]!=self)HUM[i]=null});online=false}else salir('Se perdió la conexión con la sala.')}});
- if(crear){host=true;epoch=1;HUM[yoSoy]=self}else{host=false;for(let i=0;i<70&&!dirige();i++)await duerme(100);if(!dirige()){salirRed();throw'No encontré una sala con ese código.'}want=[1,-1]}}
+ if(crear){host=true;epoch=1;HUM[yoSoy]=self}else{host=false;for(let i=0;i<70&&!dirige();i++)await duerme(100);if(!dirige()){salirRed();throw'No encontré esa sala. Revisa el código y recarguen la página en los dos teléfonos.'}want=[1,-1]}}
 function salirRed(){room&&room.leave().catch(()=>{});room=null;online=false;host=true;self='yo';S=null;HUM.fill(null);LAG.fill(0);evs=[]}
 const azar=()=>Array.from({length:4},()=>pick('ACDEFHJKLMNPRTUVWXY3479'.split(''))).join('');
 
@@ -21,7 +21,7 @@ function estado(){const m=cur;return{ep:epoch,n:++sn,ph:modo,v:view,f:foc,hm:HUM
  mi:m?[miniN,MINIS.indexOf(m),m.on?1:0]:0,c:WHO.map(w=>{const p=w.g.position;return[I(p.x),I(p.y),I(p.z),I(ang(w.g.rotation.y)),I(w.in_.position.y),(w.mv?1:0)|(w.g.visible?2:0)|(w.dead?4:0),I(w.up||0,10),I(w.in_.rotation.x,10)]}),
  o:m&&m.objs?m.objs().flatMap(o=>[I(o.position.x),I(o.position.y),I(o.position.z),I(ang(o.rotation.y)),I(o.scale.x)]):0,s:m&&m.st?m.st():0,
  p:WHO.map(w=>[w.coins,w.lock?1:0,m?w.lb||'':'',w.at,...w.items.map(k=>IK.indexOf(k))]),L:LAMPS.map(i=>lampOf[i].own),q:PQ.map(q=>q&&[q.id,q.k,q.p,Math.max(0,Math.ceil(q.l))]),
- sq:seq.join(''),ba:barajando,ms:msgS,bg:bigS,rd:G?G.r:0,ky:KY,ev:evs,gi:giro,pd:conf.visible?1:0,ck:modo=='juego'?CK:0}}
+ mp:MAPK.indexOf(MAPA),sq:seq.join(''),ba:barajando,ms:msgS,bg:bigS,rd:G?G.r:0,ky:KY,ev:evs,gi:giro,pd:conf.visible?1:0,ck:modo=='juego'?CK:0}}
 /* ---------- quien dirige escucha a los demás ---------- */
 function atiende(){const otro=dirige();if(otro){const e=otro.presence.h.ep;if(e>epoch||(e==epoch&&otro.peer<self)){/* alguien tomó el relevo mientras no estábamos */asiento=HUM.indexOf(self);para();host=false;S=null;miniVisto=-1;want=[want[0]+1,asiento];room.presence({h:null}).catch(()=>{});return}}
  const T0=now(),ps=new Map(room.peers().map(p=>[p.peer,p]));
@@ -30,7 +30,7 @@ function atiende(){const otro=dirige();if(otro){const e=otro.presence.h.ep;if(e>
   if(Array.isArray(c.w)&&c.w[0]>(vistoW[p.peer]||0)){vistoW[p.peer]=c.w[0];let k=c.w[1];if(k==-1&&i<0)k=HUM.findIndex(h=>!h);if(WHO[k]&&bot(k)&&(i<0||modo=='sala')){if(i>=0)HUM[i]=null;HUM[k]=p.peer;i=k;WHO[k].idle=0;WHO[k].seen=T0;if(modo=='juego'&&want)pop(WHO[k],'¡Llegó!');hud()}}
   if(i<0)continue;const d=IN[i];
   if(sent[c.e]&&d.e!=c.e){d.e=c.e;LAG[i]+=(Math.min(.4,(T0-sent[c.e])/1e3)-LAG[i])*.15}
-  if(c.m==miniN){d.goal=Array.isArray(c.g)&&Number.isFinite(c.g[0])&&Number.isFinite(c.g[1])?{x:c.g[0]/100,z:c.g[1]/100}:null;if(d.mm!=miniN){d.mm=miniN;d.tt=c.t}if(c.t>d.tt){d.tap+=Math.min(6,c.t-d.tt);d.tt=c.t}d.hold=!!c.d;d.y=Number.isFinite(c.y)?Math.max(.4,Math.min(8.4,c.y/100)):null;if(Array.isArray(c.a)){d.kid=c.a[0];d.ans=String(c.a[1]).slice(0,20)}}else{d.hold=false;d.y=null}
+  if(c.m==miniN){d.goal=Array.isArray(c.g)&&Number.isFinite(c.g[0])&&Number.isFinite(c.g[1])?{x:c.g[0]/100,z:c.g[1]/100}:null;if(d.mm!=miniN){d.mm=miniN;d.tt=c.t}if(c.t>d.tt){d.tap+=Math.min(6,c.t-d.tt);d.tt=c.t}d.hold=!!c.d;d.giro=Number.isFinite(c.z)?c.z/100:d.giro||0;d.y=Number.isFinite(c.y)?Math.max(.4,Math.min(8.4,c.y/100)):null;if(Array.isArray(c.a)){d.kid=c.a[0];d.ans=String(c.a[1]).slice(0,20)}}else{d.hold=false;d.y=null}
   if(Array.isArray(c.r))responde(i,c.r[0],c.r[1])}}
 function para(){jobs=[];if(cur)cur.on=false;cur=null;PQ=[null,null,null,null];giro=0;barajando=0;KY=null;teclas();WHO.forEach(w=>{w.busy=false;w.gira=false;w.win=0})}
 /* relevo */
@@ -52,7 +52,7 @@ function refleja(dt){const p=dirige();if(p&&p.presence.h!==S){const nuevo=!S||p.
 /* la altura del salto se pone después de la pose */
 function reflejaAltura(){if(host||!S||modo!='juego')return;WHO.forEach((w,i)=>{if(cur&&cur.salta&&i==me&&!w.dead)return;const c=S.c[i];w.in_.position.y+=(c[4]/100-w.in_.position.y)*.5;w.in_.rotation.x=c[7]/10})}
 function aplica(s,nuevo){HUM.forEach((_,i)=>{HUM[i]=typeof s.hm[i]=='string'?s.hm[i]:null;LAG[i]=(+s.lg[i]||0)/1e3});me=HUM.indexOf(self);if(me>=0)asiento=-1;else if(asiento>=0){want=[want[0]+1,asiento];asiento=-1}
- ROUNDS=+s.R;lvl=+s.l;if(s.ph=='sala'){if(modo!='sala'||nuevo){para();sala()}lastEv=Math.max(0,...s.ev.map(e=>e[0]));return}
+ ROUNDS=+s.R;lvl=+s.l;ponMapa(MAPK[s.mp|0]);if(s.ph=='sala'){if(modo!='sala'||nuevo){para();sala()}lastEv=Math.max(0,...s.ev.map(e=>e[0]));return}
  if(modo!='juego'){modo='juego';para();limpia();escenaInicio(false);view='';hudS='';$('card').hidden=true;cardK=''}
  foc=WHO[s.f]?s.f:0;giro=s.gi;
  WHO.forEach((w,i)=>{const p=s.p[i];w.coins=+p[0]||0;w.lock=!!p[1];w.lb=String(p[2]).slice(0,14);w.at=(+p[3]||0)%N;w.items=p.slice(4).map(k=>IK[k]).filter(Boolean);w.dead=!!(s.c[i][5]&4)});
@@ -60,7 +60,7 @@ function aplica(s,nuevo){HUM.forEach((_,i)=>{HUM[i]=typeof s.hm[i]=='string'?s.h
  if(!s.ba&&!barajando&&s.sq!=seq.join(''))String(s.sq).split('').forEach((k,i)=>{if(i<N&&KIND[k]&&seq[i]!=k)setKind(i,k)});
  if(s.mi&&MINIS[s.mi[1]]){if(s.mi[0]!=miniVisto){miniVisto=s.mi[0];escena(MINIS[s.mi[1]]);inp.goal=null;inp.tap=0;cur.pr=null;cur.a=0;cur.ls='';if(cur.k=='papel')pad.forEach(q=>q.k=-1);view=s.v;salta=1}}
  else if(cur||salta){cur=null;salta=0;limpia();props()}
- if(!cur&&view!=s.v&&['mapa','turno','gente'].includes(s.v)){const b=s.v!='gente',mismo=view=='turno'&&s.v=='mapa';WHO.forEach((w,i)=>{(b?world:arena).add(w.g);w.g.scale.setScalar(b?.94:1);w.g.position.set(s.c[i][0]/100,s.c[i][1]/100,s.c[i][2]/100);w.in_.position.y=0;w.in_.rotation.x=0});inBoard=b;look(s.v,!mismo)}
+ if(!cur&&view!=s.v&&['mapa','turno','gente','viaje'].includes(s.v)){const b=s.v!='gente',mismo=(view=='turno'&&s.v!='gente')||view=='viaje';WHO.forEach((w,i)=>{(b?world:arena).add(w.g);w.g.scale.setScalar(b?.94:1);w.g.position.set(s.c[i][0]/100,s.c[i][1]/100,s.c[i][2]/100);w.in_.position.y=0;w.in_.rotation.x=0});inBoard=b;look(s.v,!mismo)}
  else if(!cur&&view=='turno'&&focV!=foc){inBoard=true;frame();W.y=yaw();snapF=1}focV=foc;
  if(view=='turno')W.y=yaw();
  stand.visible=conf.visible=!!s.pd;msg(String(s.ms).slice(0,140));const[a,c]=s.bg;if(a!=bigS[0])big(String(a).slice(0,24),String(c));$('rd').textContent=`Ronda ${+s.rd} de ${ROUNDS}`;
@@ -69,23 +69,23 @@ function aplica(s,nuevo){HUM.forEach((_,i)=>{HUM[i]=typeof s.hm[i]=='string'?s.h
 let salta=0,focV=-1,snapF=0;
 function envia(){if(!room||now()-lastSend<66)return;lastSend=now();
  if(host){const h=estado();sent[h.n]=lastSend;delete sent[h.n-90];if(window.MIDE){const l=JSON.stringify(h).length;if(l>(MIDE.max||0)){MIDE.max=l;MIDE.en=cur?cur.k:view}}room.presence({h,c:null}).catch(()=>{})}
- else room.presence({c:{e:S?S.n:0,g:inp.goal?[I(inp.goal.x),I(inp.goal.z)]:0,m:S&&S.mi?S.mi[0]:-1,t:inp.taps,d:inp.hold?1:0,a:[inp.kid||0,inp.ans],r:ans,w:want,...(cur&&cur.k=='vuelo'&&marcha(cur)&&WHO[me]?{y:I(WHO[me].jy)}:{})}}).catch(()=>{})}
+ else room.presence({c:{e:S?S.n:0,g:inp.goal?[I(inp.goal.x),I(inp.goal.z)]:0,m:S&&S.mi?S.mi[0]:-1,t:inp.taps,d:inp.hold?1:0,a:[inp.kid||0,inp.ans],r:ans,w:want,...(cur&&cur.k=='vuelo'&&marcha(cur)&&WHO[me]?{y:I(WHO[me].jy)}:{}),...(cur&&cur.k=='tuerca'?{z:I(inp.giro)}:{})}}).catch(()=>{})}
 
 /* ================= pantallas ================= */
 let cardK='';
 function pon(k,html,f,lista){if(cardK===k)return;cardK=k;const c=$('card');c.onclick=f;c.innerHTML=html;c.hidden=!html;c.scrollTop=0}
 function escenaInicio(v=true){props();conf.visible=false;big('');keys(null);WHO.forEach((w,i)=>{const tall=innerWidth<innerHeight;if(!v)return;arena.add(w.g);w.g.visible=true;w.dead=w.lock=false;w.win=w.jy=w.mv=0;w.in_.rotation.x=0;w.in_.position.y=0;w.in_.scale.set(1,1,1);w.g.scale.setScalar(1);w.g.position.set(tall?[-1,1,-1.35,1.35][i]:(i-1.5)*1.9,tall&&i>1?1.13:.03,tall?(i<2?1.2:-1.5):0);w.g.rotation.y=0});if(v){stand.visible=innerWidth<innerHeight;inBoard=null;look('gente',true);msg('')}}
-const marca=b=>b?' aria-pressed="true"':'',ops=()=>`<div class="o o3">${[[5,'Corta','5 rondas'],[8,'Normal','8 rondas'],[12,'Larga','12 rondas']].map(([r,a,b])=>`<button data-r="${r}"${marca(r==ROUNDS)}>${a}<small>${b}</small></button>`).join('')}${['Tranquilos','Normales','Expertos'].map((a,l)=>`<button data-l="${l}"${marca(l==lvl)}>${a}<small>bots</small></button>`).join('')}</div>`;
+const marca=b=>b?' aria-pressed="true"':'',ops=()=>`<div class="o mp">${MAPK.map(k=>`<button data-m="${k}" style="--k:${MAPAS[k].c}"${marca(k==MAPA)}>${MAPAS[k].t}<small>${MAPAS[k].d}</small></button>`).join('')}</div><div class="o o3">${[[5,'Corta','5 rondas'],[8,'Normal','8 rondas'],[12,'Larga','12 rondas']].map(([r,a,b])=>`<button data-r="${r}"${marca(r==ROUNDS)}>${a}<small>${b}</small></button>`).join('')}${['Tranquilos','Normales','Expertos'].map((a,l)=>`<button data-l="${l}"${marca(l==lvl)}>${a}<small>bots</small></button>`).join('')}</div>`;
 let err='',ocupado='',codS=SALA;
-function verInicio(){pon('i'+[yoSoy,ROUNDS,lvl,err,ocupado],`<h1>Lanterumble</h1><div class="q">${WHO.map((w,i)=>`<button data-w="${i}" style="--k:${w.k}"${marca(i==yoSoy)}>${w.n}</button>`).join('')}</div>${ops()}<button class="b g" id="play"${ocupado?' disabled':''}>Jugar con bots</button><div class="sala"><button class="b" id="crea"${ocupado?' disabled':''}>Crear sala</button><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de sala" value="${codS}"><button class="b" id="une"${ocupado?' disabled':''}>Entrar</button></div><p class="e" role="status">${err||ocupado}</p>`,async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cod=$('cod').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
- if(d.w!=null){yoSoy=+d.w;WHO[yoSoy].win=1}if(d.r)ROUNDS=+d.r;if(d.l)lvl=+d.l;sfx('tap');
+function verInicio(){pon('i'+[yoSoy,ROUNDS,lvl,MAPA,err,ocupado],`<h1>Lanterumble</h1><div class="q">${WHO.map((w,i)=>`<button data-w="${i}" style="--k:${w.k}"${marca(i==yoSoy)}>${w.n}</button>`).join('')}</div>${ops()}<button class="b g" id="play"${ocupado?' disabled':''}>Jugar con bots</button><div class="sala"><button class="b" id="crea"${ocupado?' disabled':''}>Crear sala</button><input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código de sala" value="${codS}"><button class="b" id="une"${ocupado?' disabled':''}>Entrar</button></div><p class="e" role="status">${err||ocupado}</p>`,async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cod=$('cod').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(d.w!=null){yoSoy=+d.w;WHO[yoSoy].win=1}if(d.r)ROUNDS=+d.r;if(d.l)lvl=+d.l;if(d.m)ponMapa(d.m);sfx('tap');
  if(b.id=='play'){HUM.fill(null);HUM[yoSoy]=self;WHO.forEach(w=>w.idle=0);jugar();return}
  if(b.id=='crea'||b.id=='une'){err='';ocupado='Conectando…';verInicio();try{await entra(b.id=='crea'?azar():cod,b.id=='crea');ocupado='';if(host)sala()}catch(x){err=typeof x=='string'?x:'No se pudo conectar.';ocupado=''}if(modo=='inicio'&&!online){verInicio();$('cod').value=cod}return}
  const v=$('cod').value;verInicio();$('cod').value=v})}
 function inicio(){modo='inicio';para();['pl','top2'].forEach(i=>$(i).hidden=true);$('btn').innerHTML='';btnK='';cardK='';limpia();escenaInicio();verInicio()}
 function sala(){modo='sala';['pl','top2'].forEach(i=>$(i).hidden=true);$('btn').innerHTML='';btnK='';cardK='';limpia();escenaInicio();verSala()}
-function verSala(){const n=HUM.filter(Boolean).length;pon('s'+JSON.stringify([HUM,ROUNDS,lvl,host,aviso]),`<h2>Sala</h2><p class="cod">${esc(code)}</p><p>Los demás abren este mismo juego, escriben el código y tocan Entrar.</p><div class="q">${WHO.map((w,i)=>`<button data-w="${i}" style="--k:${w.k}"${marca(HUM[i]==self)}${HUM[i]&&HUM[i]!=self?' disabled':''}>${w.n}<small>${HUM[i]==self?'Tú':HUM[i]?'Jugador':'Bot'}</small></button>`).join('')}</div>${host?ops()+`<button class="b g" id="play">Empezar con ${n} ${n==1?'persona':'personas'}</button>`:`<p>${ROUNDS} rondas. ${esc(aviso||'Esperando a que empiece la partida…')}</p>`} ${WEB?`<button class="b" id="invita">Invitar</button> `:''}<button class="b" id="sale">Salir de la sala</button>`,e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sfx('tap');
- if(d.w!=null&&bot(+d.w)){if(host){HUM[HUM.indexOf(self)]=null;HUM[+d.w]=self}else want=[want[0]+1,+d.w]}if(d.r)ROUNDS=+d.r;if(d.l)lvl=+d.l;if(b.id=='sale')salir();if(b.id=='invita'){const url=location.origin+location.pathname+'?sala='+code;if(navigator.share)navigator.share({title:'Lanterumble',text:`Juega conmigo. Código: ${code}`,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{b.textContent='Enlace copiado'},()=>{})}if(b.id=='play'&&host){WHO.forEach(w=>w.idle=0);jugar()}})}
+function verSala(){const n=HUM.filter(Boolean).length;pon('s'+JSON.stringify([HUM,ROUNDS,lvl,MAPA,host,aviso]),`<h2>Sala</h2><p class="cod">${esc(code)}</p><p>Los demás abren este mismo juego, escriben el código y tocan Entrar.</p><div class="q">${WHO.map((w,i)=>`<button data-w="${i}" style="--k:${w.k}"${marca(HUM[i]==self)}${HUM[i]&&HUM[i]!=self?' disabled':''}>${w.n}<small>${HUM[i]==self?'Tú':HUM[i]?'Jugador':'Bot'}</small></button>`).join('')}</div>${host?ops()+`<button class="b g" id="play">Empezar con ${n} ${n==1?'persona':'personas'}</button>`:`<p><b>${MAPAS[MAPA].t}</b>. ${ROUNDS} rondas. ${esc(aviso||'Esperando a que empiece la partida…')}</p>`} ${WEB?`<button class="b" id="invita">Invitar</button> `:''}<button class="b" id="sale">Salir de la sala</button>`,e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;sfx('tap');
+ if(d.w!=null&&bot(+d.w)){if(host){HUM[HUM.indexOf(self)]=null;HUM[+d.w]=self}else want=[want[0]+1,+d.w]}if(d.r)ROUNDS=+d.r;if(d.l)lvl=+d.l;if(d.m&&host)ponMapa(d.m);if(b.id=='sale')salir();if(b.id=='invita'){const url=location.origin+location.pathname+'?sala='+code;if(navigator.share)navigator.share({title:'Lanterumble',text:`Juega conmigo. Código: ${code}`,url}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>{b.textContent='Enlace copiado'},()=>{})}if(b.id=='play'&&host){WHO.forEach(w=>w.idle=0);jugar()}})}
 async function jugar(ck){modo='juego';cardK='';$('card').hidden=true;['pl','top2'].forEach(i=>$(i).hidden=false);me=HUM.indexOf(self);evs=evs.slice(-4);if(!ck&&AUTO)t=0;await partida(ck);para();if(AUTO){window.DONE=(window.DONE||0)+1;jugar();return}online?sala():inicio()}
 function salir(m=''){$('av').hidden=true;if(online)salirRed();err=m;aviso='';inicio()}
 
@@ -109,9 +109,9 @@ function loopF(ms){requestAnimationFrame(loopF);const raw=(ms-last)/1000,dt=Math
  if(host)aviso=online&&room&&!room.connected()&&now()-okDesde>4e3?'Reconectando…':'';pantalla();hud();teclas();envia();
  if(!AUTO&&raw<.5){fa+=raw;fn++;if(fa>2){if(fn/fa<42&&q<4){if(++slow>=2){q++;slow=0;if(q==4)sun.castShadow=false;else size()}}else slow=0;fa=fn=0}}
  const br=calm?0:Math.sin(t*.8);shake=Math.max(0,shake-dt*.7);const sk=calm?0:shake;world.position.y=br*.16;world.rotation.z=Math.sin(t*19)*.022*sk;world.rotation.x=Math.sin(t*15)*.016*sk;
- if(world.visible){head.rotation.z=br*.018+sk*.05;wheel.rotation.z=t*.16;cabins.forEach(c=>{const a=c.a+wheel.rotation.z;c.position.set(wheel.position.x+Math.cos(a)*3.4,wheel.position.y+Math.sin(a)*3.4,wheel.position.z);c.rotation.z=Math.sin(t*1.4+c.a)*.08})}
+ if(world.visible&&MAPA=='taller')mueveTaller(dt);if(world.visible){head.rotation.z=br*.018+sk*.05;wheel.rotation.z=t*.16;cabins.forEach(c=>{const a=c.a+wheel.rotation.z;c.position.set(wheel.position.x+Math.cos(a)*3.4,wheel.position.y+Math.sin(a)*3.4,wheel.position.z);c.rotation.z=Math.sin(t*1.4+c.a)*.08})}
  fl.position.y=Math.sin(t*.25)*1.6;fl.rotation.y=calm?0:t*.006;runConf(dt);verGiro(dt);
- if(view=='turno'){const g=WHO[foc].g.position;W.t.set(g.x,H(g.x,g.z)+(innerWidth<innerHeight?.7:1),g.z)}if(snapF){snapF=0;snap()}
+ if(view=='turno'||view=='viaje'){const g=WHO[foc].g.position;if(view=='viaje')W.t.copy(g);else W.t.set(g.x,H(g.x,g.z)+(innerWidth<innerHeight?.7:1),g.z)}if(snapF){snapF=0;snap()}
  const k=1-Math.exp(-dt*4.5);C.y+=(W.y-C.y)*k;C.p+=(W.p-C.p)*k;C.d+=(W.d-C.d)*k;C.t.lerp(W.t,k);
  cam.position.set(C.t.x+C.d*Math.sin(C.y)*Math.cos(C.p),C.t.y+C.d*Math.sin(C.p),C.t.z+C.d*Math.cos(C.y)*Math.cos(C.p));cam.lookAt(C.t);runPops(dt);music();R.render(S_,cam)}
-size();if(AUTO){/* prueba rápida: solo bots, sin dibujar */self='auto';jugar();(async()=>{for(;;){for(let i=0;i<4000;i++){me=-1;update(1/30);for(let j=0;j<9;j++)await null}await duerme(0)}})()}else{inicio();requestAnimationFrame(loopF)}
+size();if(AUTO){/* prueba rápida: solo bots, sin dibujar */self='auto';if(location.hash.includes('taller'))ponMapa('taller');jugar();(async()=>{for(;;){for(let i=0;i<4000;i++){me=-1;update(1/30);for(let j=0;j<9;j++)await null}await duerme(0)}})()}else{inicio();requestAnimationFrame(loopF)}
