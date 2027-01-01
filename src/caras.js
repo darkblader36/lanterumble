@@ -4,9 +4,12 @@ const foto3d=(()=>{const s=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,30),d
   /* fondo transparente: se compara la foto sobre negro y sobre blanco */
   for(let i=0;i<a.data.length;i+=4){const q=255-(b.data[i+1]-a.data[i+1]);a.data[i+3]=q;if(q)for(let j=0;j<3;j++)a.data[i+j]=Math.min(255,a.data[i+j]*255/q)}
   const r=document.createElement('canvas');r.width=r.height=N;r.getContext('2d').putImageData(a,0,0);return r}})();
-const CARA=WHO.map(w=>{const p=w.he.parent,y=w.he.position.y;w.he.position.y=0;const c=foto3d(w.he,4.9,.08,.04,-.12);w.he.rotation.set(0,0,0);w.he.position.y=y;p.add(w.he);return c});
+/* con gorro se toma un poco más lejos para que quepa */
+function fotoCara(w){const p=w.he.parent,y=w.he.position.y,z=w.he.rotation.z,g=/\b(fiesta|corona|sombrero|tejido|farolito|casco)\b/.test(w.ropa||'');w.he.position.y=0;const c=foto3d(w.he,g?6.1:4.9,g?.24:.08,.04,-.12);w.he.rotation.set(0,0,z);w.he.position.y=y;p.add(w.he);return c}
+const CARA=WHO.map(fotoCara);
 /* el farol comprado lleva la cara de su dueño */
-const caraMat=WHO.map((w,i)=>{const t=tex(192,192,x=>{x.beginPath();x.arc(96,96,92,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(96,96,81,0,7);x.fillStyle=w.k;x.fill();x.fillStyle='#ffffff40';x.beginPath();x.arc(96,96,64,0,7);x.fill();x.save();x.beginPath();x.arc(96,96,84,0,7);x.clip();x.drawImage(CARA[i],6,4,180,180);x.restore()});const m=new T.SpriteMaterial({map:t,alphaTest:.35,fog:false});
+const pintaCara=(x,i)=>{const w=WHO[i];x.clearRect(0,0,192,192);x.beginPath();x.arc(96,96,92,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(96,96,81,0,7);x.fillStyle=w.k;x.fill();x.fillStyle='#ffffff40';x.beginPath();x.arc(96,96,64,0,7);x.fill();x.save();x.beginPath();x.arc(96,96,84,0,7);x.clip();x.drawImage(CARA[i],6,4,180,180);x.restore()};
+const caraMat=WHO.map((w,i)=>{const t=tex(192,192,x=>pintaCara(x,i)),m=new T.SpriteMaterial({map:t,alphaTest:.35,fog:false});
  /* se dibuja como si estuviera un poco más cerca: ni la tapa ni el poste del farol cubren la cara */
  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <logdepthbuf_vertex>','vec4 cerca=projectionMatrix*(mvPosition+vec4(0.,0.,.9,0.));gl_Position.z=cerca.z/cerca.w*gl_Position.w;\n#include <logdepthbuf_vertex>')};return m});
 function caraFarol(i){const L=lampOf[i],on=L.own>=0;if(!L.s){if(!on)return;L.s=new T.Sprite(caraMat[L.own]);L.s.position.copy(L.m.position);L.s.position.y+=.06;L.z=0;L.m.parent.add(L.s)}if(on&&L.s.material!=caraMat[L.own]){L.s.material=caraMat[L.own];L.z=0}L.s.visible=on;L.m.visible=!on;if(!on)L.z=0}
@@ -33,3 +36,8 @@ function verCarga(k){const s=k==null?'':String(k);if(s==cgS)return;cgS=s;const e
  e.innerHTML=`<div class="fo" style="background-image:url(${f})"></div><div class="ma"><small class="eti">${m?m.map?'Solo en '+MAPAS[m.map].n:m.team?'Minijuego · 2 contra 2':'Minijuego · Todos contra todos':k==-1?'Comienza la partida':'De regreso al mapa'}</small><div class="pol"><img alt="" src="${f}"></div><h2>${m?TXT[k].n:a.t}</h2><div class="bar"><i style="animation-duration:${m?3.2:k==-1?3:2.2}s"></i></div><p>${pick(CONSEJOS)}</p></div>`;e.querySelector('img').onerror=x=>x.target.parentNode.hidden=true;e.hidden=false;e.classList.remove('va')}
 /* las fotos se bajan de una en una mientras se juega */
 function precarga(){const l=[...MAPK,...MINIS.map(m=>m.k)];(function s(){const k=l.shift();if(!k)return;const i=new Image();i.onload=i.onerror=()=>setTimeout(s,120);i.src='fotos/'+k+'.jpg'})()}
+
+/* al cambiar de atuendo se repite el retrato: marcador, avisos y faroles */
+const retratos=new Map(),cssCara=document.createElement('style');document.head.append(cssCara);
+function retrata(i){const w=WHO[i],k=i+'|'+(w.ropa||'');if(!retratos.has(k)){if(retratos.size>24)retratos.clear();const c=fotoCara(w);retratos.set(k,[c,c.toDataURL()]);size()}CARA[i]=retratos.get(k)[0];const t=caraMat[i].map;pintaCara(t.image.getContext('2d'),i);t.needsUpdate=true;
+ cssCara.textContent=WHO.map((w,j)=>{const r=retratos.get(j+'|'+(w.ropa||''));return r?`.c${j}{background-image:url(${r[1]})!important}`:''}).join('')}

@@ -74,8 +74,6 @@ $('snd').onclick=()=>{mute=!mute;$('snd').textContent='Sonido: '+(mute?'no':'sí
 
 /* ---------- marcador ---------- */
 const ITEMS={doble:{n:'Doble perinola',i:'✌️',p:5,d:'Giras dos veces y sumas.'},magica:{n:'Perinola mágica',i:'🎯',p:8,d:'Eliges tu número del 1 al 6.'},iman:{n:'Imán',i:'🧲',p:7,d:'Quitas 5 monedas al rival más rico.'},candado:{n:'Candado',i:'🔒',p:6,d:'Nadie te quita faroles hasta tu próximo turno.'}};
-/* segundo renglón del marcador: aquí irá el nombre de usuario cuando haya cuentas */
-const usuario=i=>i==me?'Tú':bot(i)?'Bot':'Jugador';
 let hudS='';function hud(){const m=cur;if(m&&host)WHO.forEach((w,i)=>w.lb=String(m.label(w,i)));
  const h=WHO.map((w,i)=>`<div class="p${i==me?' yo':''}${m&&w.dead?' out':''}${!m&&inBoard&&view=='turno'&&i==foc?' on':''}" style="--k:${w.k}"><div class="pa">${cara(i)}<div class="nu">${m?`<span class="lb">${esc(w.lb)}</span>`:`<span${w.coins>99?' class="tr"':''}><i></i>${w.coins}</span><span><i class="f"></i>${w.lamps}</span>`}</div></div><b>${w.n}</b><small>${esc(usuario(i))}</small>${m?'':`<div class="it">${w.items.map(k=>dib(k)).join('')}${w.lock?dib('candado','ac'):''}</div>`}</div>`).join('');if(h!=hudS){hudS=h;$('pl').innerHTML=h}}
 function delta(w,n){if(!w||!n)return;hud();const e=document.createElement('em');e.textContent=(n>0?'+':'−')+Math.abs(n);if(n<0)e.className='m';$('pl').children[w.id]?.append(e);setTimeout(()=>e.remove(),1700);popUp(w,e.textContent);if(w.id==me||w.id==foc)sfx(n>0?'coin':'lose')}
@@ -91,6 +89,7 @@ function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
  viaje:tall?[C.y,.5,36,V(0,1,0)]:[C.y,.42,27,V(0,1,0)],
  gente:tall?[0,.27,Math.min(21,9/a),V(0,1.1,0)]:[0,.13,11,V(0,1.1,0)],
  final:tall?[0,.2,Math.min(24,10.4/a),V(0,1.55,0)]:[0,.13,13,V(0,1.5,0)],
+ perfil:tall?[0,.16,12.2,V(0,1.28,0)]:[0,.14,6.6,V(0,1.28,0)],
  mini:tall?[0,.78,Math.min(34,15/a),V(0,.2,0)]:[0,.68,18,V(0,0,0)],
  linea:tall?[0,.14,Math.min(32,12.6/a),V(0,2,0)]:[0,.1,14,V(0,1.9,0)],
  alto:tall?[0,.1,Math.min(38,14.6/a),V(0,2.9,0)]:[0,.08,19,V(0,3.1,0)],
@@ -100,7 +99,7 @@ const snap=()=>{C.y=W.y;C.p=W.p;C.d=W.d;C.t.copy(W.t)};
 function look(v,cut){const b=v=='mapa'||v=='turno'||v=='viaje';view=v;document.body.classList.toggle('fin',v=='final');world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
 /* calidad automática: si el teléfono va lento, baja la resolución y luego las sombras */
 let q=0;const QR=[2,1.5,1.15,1];
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.025:view=='final'?.2:view=='gente'?(inBoard===null?.27:.16):.07):h*.05;cam.setViewOffset(w,h,view=='final'&&w>=h?w*.25:0,o,w,h);cam.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.025:view=='final'?.2:view=='gente'?(inBoard===null?.27:.16):.07):h*.05;cam.setViewOffset(w,h,view=='final'&&w>=h?w*.25:view=='perfil'&&w>=h?w*.31:0,view=='perfil'?(w<h?h*.27:0):o,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',frame);
 
 /* ---------- dedos ---------- */

@@ -16,7 +16,7 @@ const solid=mat(),shine=new T.MeshBasicMaterial({vertexColors:true});
 const M4=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler();
 class Build{constructor(){this.p=[];this.n=[];this.c=[];this.i=[]}
   add(g,col,pos=[0,0,0],sc=1,rot=[0,0,0]){g=g.clone();if(typeof sc=='number')sc=[sc,sc,sc];
-    g.applyMatrix4(M4.compose(V(...pos),Q.setFromEuler(E.set(...rot)),V(...sc)));
+    g.applyMatrix4(M4.compose(V(...pos),Q.setFromEuler(E.set(rot[0],rot[1],rot[2],rot[3]||'XYZ')),V(...sc)));
     const b=this.p.length/3,P=g.attributes.position,N=g.attributes.normal,C=g.attributes.color,k=new T.Color(col??0xffffff);
     for(let i=0;i<P.count;i++){this.p.push(P.getX(i),P.getY(i),P.getZ(i));this.n.push(N.getX(i),N.getY(i),N.getZ(i));C?this.c.push(C.getX(i),C.getY(i),C.getZ(i)):this.c.push(k.r,k.g,k.b)}
     if(g.index)for(const i of g.index.array)this.i.push(b+i);else for(let i=0;i<P.count;i++)this.i.push(b+i);return this}
