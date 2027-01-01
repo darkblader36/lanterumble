@@ -5,7 +5,7 @@ let view='mapa',t=0,me=0,foc=0,cur=null,lvl=1,ROUNDS=8,shake=0,inBoard=false;
 const HUM=[null,null,null,null],LAG=[0,0,0,0];let self='yo',host=true,online=false;
 const bot=i=>HUM[i]==null,mezcla=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.floor(Math.random()*a.length)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* sucesos breves (sonidos, textos, temblores): se ven aquí y se mandan a los demás teléfonos */
-let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},aviso(i,o,n){letrero(+i,+o,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.tap=0;inp.hold=false}};
+let evId=0,evs=[];const EV={sfx(k,i){if(i==null||i===me)sfx(String(k))},pop(i,s){WHO[i]&&popUp(WHO[i],String(s))},delta(i,n){delta(WHO[i],+n)},shake(v){shake=Math.min(1.5,+v||0)},baraja(k){baraja(String(k))},chorro(){if(MAPAS.taller.g)MAPAS.taller.fz=1.25},aviso(i,o,n){letrero(+i,+o,+n)},punto(h,i,s){i===me&&HO[h]&&popUp(HO[h],String(s))},mio(i,s){i===me&&popUp(WHO[i],String(s))},ya(){inp.goal=null;inp.giro=0;inp.tap=0;inp.hold=false}};
 function ev(k,...a){if(AUTO){if(k=='baraja')EV.baraja(...a);return}evs.push([++evId,k,...a]);if(evs.length>16)evs.shift();EV[k](...a)}
 const pop=(w,s)=>ev('pop',w.id,s),say=(k,i)=>ev('sfx',k,i);
 /* corrutinas sobre el reloj del juego: si la pantalla se apaga, la partida espera */
@@ -27,7 +27,7 @@ let ac=null,bus,mute=false,mt=0,mi=0;
 addEventListener('pointerdown',()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=mute?0:.5;bus.connect(ac.destination);mt=ac.currentTime+.1}catch(e){}}else if(ac.state!='running')ac.resume()},true);
 function note(f,d=.15,type='triangle',v=.3,at=0,to){if(!ac||TURBO>1)return;const s=Math.max(ac.currentTime,at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0008,s+d);o.connect(g).connect(bus);o.start(s);o.stop(s+d+.02)}
 function sfx(k){if(!ac)return;const n=ac.currentTime,q=(a,d,ty,v,g=.07)=>a.forEach((f,i)=>note(f,d,ty,v,n+i*g));
- ({tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),jala:()=>{note(70,1.5,'sawtooth',.11,n,190);note(300,1.4,'sine',.07,n,900)},sopla:()=>{note(190,1.5,'sawtooth',.12,n,55);note(800,1.3,'sine',.08,n,220)},snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
+ ({tap:()=>note(620,.07,'sine',.25),hop:()=>note(300,.13,'sine',.28,n,560),coin:()=>q([988,1319],.16,'square',.09),lose:()=>q([392,311],.2,'triangle',.3,.11),spin:()=>{for(let i=0;i<12;i++)note(500+i*28,.05,'square',.05,n+i*i*.009)},lamp:()=>q([523,659,784,1047],.28,'triangle',.28),win:()=>q([523,659,784,1047,784,1047,1319],.24,'triangle',.3,.1),out:()=>note(420,.45,'sawtooth',.13,n,70),tick:()=>note(700,.08,'square',.1),go:()=>note(1100,.28,'square',.12),boom:()=>note(95,.7,'sine',.7,n,38),n0:()=>note(523,.35,'triangle',.4),n1:()=>note(659,.35,'triangle',.4),n2:()=>note(784,.35,'triangle',.4),n3:()=>note(988,.35,'triangle',.4),tubo:()=>{note(220,1.7,'sine',.2,n,880);note(110,1.7,'triangle',.12,n,440)},zas:()=>{for(let i=0;i<7;i++)note(900-i*90,.05,'sawtooth',.12,n+i*.05,120)},jala:()=>{note(70,1.5,'sawtooth',.11,n,190);note(300,1.4,'sine',.07,n,900)},sopla:()=>{note(190,1.5,'sawtooth',.12,n,55);note(800,1.3,'sine',.08,n,220)},snore:()=>note(85,.6,'sawtooth',.08,n,120)})[k]?.()}
 /* melodía propia en bucle, tipo marimba */
 const MEL=[9,0,7,0,5,7,0,2, 4,0,5,0,7,0,0,0, 9,0,12,0,9,7,0,5, 7,0,4,0,5,0,0,0, 10,0,9,0,7,9,0,5, 4,0,2,0,4,5,0,0, 7,7,0,5,4,0,2,0, 5,0,9,0,5,0,0,0],BAS=[5,0,2,10,10,0,0,5];
 function music(){if(!ac||mute||ac.state!='running')return;if(mt<ac.currentTime-.3)mt=ac.currentTime+.05;const st=cur?.155:.19;while(mt<ac.currentTime+.18){const i=mi%64,m=MEL[i],b=BAS[i>>3];if(m)note(261.6*2**(m/12),.24,'triangle',.11,mt);if(i%4==0)note(65.4*2**(b/12)*(i%8?1.5:1),.3,'sine',.22,mt);if(i%4==2)note(2400,.03,'square',.012,mt);mi++;mt+=st}}
@@ -42,29 +42,33 @@ function coins(w,n){const o=w.coins;w.coins=Math.max(0,w.coins+n);n=w.coins-o;if
 
 /* ---------- cámara ---------- */
 const C={y:0,p:0,d:1,t:V(0,0,0)},W={y:.6,p:.5,d:1,t:V(0,0,0)};let base=30;
-/* en el turno la cámara mira desde afuera del camino, un poco de lado para librar los postes */
-const yaw=()=>{const p=WHO[foc].g.position,y=Math.atan2(p.x,p.z*1.5)+(seq[WHO[foc].at]=='f'?1.15:.5);return C.y+Math.atan2(Math.sin(y-C.y),Math.cos(y-C.y))};
+/* ángulo de cámara por casilla: salió de medir cuál deja a la vista la propia y las siguientes, sin nada enfrente */
+const yaw=()=>{const y=MAPAS[MAPA].ang[WHO[foc].at]*PI/12;return C.y+Math.atan2(Math.sin(y-C.y),Math.cos(y-C.y))};
 function frame(){const a=innerWidth/innerHeight,tall=a<1,f={
- mapa:tall?[.98,.66,94,V(6,-3.5,0)]:[.72,.56,Math.max(56,64/Math.min(1.5,a)),V(4,-2,0)],
+ mapa:tall?[1,1.1,92,V(3.5,-1,0)]:[.9,1.1,Math.max(56,66/Math.min(1.5,a)),V(1.5,0,0)],
  turno:tall?[yaw(),.84,16.5,V(0,1.1,0)]:[yaw(),.66,12.5,V(0,.9,0)],
+ viaje:tall?[C.y,.5,36,V(0,1,0)]:[C.y,.42,27,V(0,1,0)],
  gente:tall?[0,.27,Math.min(21,9/a),V(0,1.1,0)]:[0,.13,11,V(0,1.1,0)],
+ final:tall?[0,.2,Math.min(24,10.4/a),V(0,1.55,0)]:[0,.13,13,V(0,1.5,0)],
  mini:tall?[0,.78,Math.min(34,15/a),V(0,.2,0)]:[0,.68,18,V(0,0,0)],
  linea:tall?[0,.14,Math.min(32,12.6/a),V(0,2,0)]:[0,.1,14,V(0,1.9,0)],
  alto:tall?[0,.1,Math.min(38,14.6/a),V(0,2.9,0)]:[0,.08,19,V(0,3.1,0)],
  cara:tall?[0,.5,Math.min(34,15/a),V(0,1,-2)]:[0,.4,19,V(0,1.3,-2)]}[view];
  [W.y,W.p,W.d]=f;W.t.copy(f[3]);base=W.d;size()}
 const snap=()=>{C.y=W.y;C.p=W.p;C.d=W.d;C.t.copy(W.t)};
-function look(v,cut){const b=v=='mapa'||v=='turno';view=v;world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
+function look(v,cut){const b=v=='mapa'||v=='turno'||v=='viaje';view=v;document.body.classList.toggle('fin',v=='final');world.visible=b;arena.visible=!b;light(0,0,b?24:9);frame();if(cut||calm)snap()}
 /* calidad automática: si el teléfono va lento, baja la resolución y luego las sombras */
 let q=0;const QR=[2,1.5,1.15,1];
-function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.12:view=='gente'?(inBoard===null?.27:.16):.07):h*.05;cam.setViewOffset(w,h,0,o,w,h);cam.updateProjectionMatrix()}
+function size(){const w=innerWidth,h=innerHeight;R.setPixelRatio(AUTO?.25:Math.min(devicePixelRatio||1,QR[Math.min(q,3)]));R.setSize(w,h,false);cam.aspect=w/h;const o=w<h?h*(view=='mapa'?.025:view=='final'?.2:view=='gente'?(inBoard===null?.27:.16):.07):h*.05;cam.setViewOffset(w,h,view=='final'&&w>=h?w*.25:0,o,w,h);cam.updateProjectionMatrix()}
 addEventListener('resize',frame);
 
 /* ---------- dedos ---------- */
-const pt=new Map(),ray=new T.Raycaster(),pl=new T.Plane(V(0,1,0),0),inp={goal:null,tap:0,taps:0,hold:false,ans:''};let pin=0;
+const pt=new Map(),ray=new T.Raycaster(),pl=new T.Plane(V(0,1,0),0),inp={goal:null,tap:0,taps:0,hold:false,ans:'',giro:0};let pin=0,gx=0,gy=0,gh=null;
+/* vueltas del dedo: suma cuánto cambia de dirección, sin importar dónde dibuje el círculo */
+const vuelta=e=>{const x=e.clientX-gx,y=e.clientY-gy;if(Math.hypot(x,y)<7)return;const h=Math.atan2(y,x);if(gh!=null){const d=Math.atan2(Math.sin(h-gh),Math.cos(h-gh));if(Math.abs(d)<1.5)inp.giro+=d}gh=h;gx=e.clientX;gy=e.clientY};
 const aim=e=>{ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);const v=V(0,0,0);if(ray.ray.intersectPlane(pl,v))inp.goal=v};
-$('c').onpointerdown=e=>{try{$('c').setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);pin=0;if(cur){inp.tap++;inp.taps++;inp.hold=true;aim(e)}};
-$('c').onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;if(cur){aim(e);return}if(!inBoard)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
+$('c').onpointerdown=e=>{try{$('c').setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);pin=0;if(cur){inp.tap++;inp.taps++;inp.hold=true;gh=null;gx=e.clientX;gy=e.clientY;aim(e)}};
+$('c').onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;if(cur){aim(e);vuelta(e);return}if(!inBoard)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
  if(pt.size==1){W.y-=dx*.007;W.p=Math.min(1.35,Math.max(.12,W.p+dy*.005));C.y=W.y;C.p=W.p}else{const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)W.d=Math.min(base*1.6,Math.max(base*.5,W.d*pin/d));pin=d}};
 $('c').onpointerup=$('c').onpointercancel=e=>{pt.delete(e.pointerId);pin=0;if(!pt.size)inp.hold=false};
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -78,7 +82,7 @@ function go(w,a,sp,dt){const p=w.g.position,x=a.x-p.x,z=a.z-p.z,l=Math.hypot(x,z
 function apart(m){WHO.forEach((w,i)=>{for(let j=i+1;j<4;j++){const o=WHO[j];if(w.dead||o.dead)continue;const x=o.g.position.x-w.g.position.x,z=o.g.position.z-w.g.position.z,l=Math.hypot(x,z)||.01;if(l<m){const s=(m-l)/2;w.g.position.x-=x/l*s;w.g.position.z-=z/l*s;o.g.position.x+=x/l*s;o.g.position.z+=z/l*s}}})}
 function rimClamp(p,r){const l=Math.hypot(p.x,p.z);if(l>r){p.x*=r/l;p.z*=r/l}}
 function pose(w,i,dt){w.run+=((w.mv?1:0)-w.run)*Math.min(1,dt*10);const r=w.run,s=t*(r>.1?13:2.6)+i*1.7,b=Math.sin(s),up=w.up||0;w.feet.forEach((f,j)=>{const q=j?-1:1;f.position.z=.03+r*b*.26*q;f.position.y=.12+r*Math.max(0,Math.cos(s)*q)*.17});
- w.hands.forEach((h,j)=>{h.rotation.x=r*b*.9*(j?-1:1);h.rotation.z=h.e*(up*2.1+(r>.1?0:.06+b*.06))});w.he.position.y=1.38+(r>.1?0:b*.02);w.he.rotation.z=r>.1?0:Math.sin(t*1.3+i)*.05;w.up=Math.max(0,up-dt*2);
+ w.hands.forEach((h,j)=>{h.rotation.x=r*b*.9*(j?-1:1);const a=Math.min(1,up),o=w.win>0?Math.sin(t*11+j*1.5)*.16:0;h.rotation.z=h.e*(a*(1.62+o)+(r>.1?0:.06+b*.06));h.position.set(h.e*(.27+a*.1),.76+a*.06,.02+a*.2);h.scale.setScalar(1+a*.5)});w.he.position.y=1.38+(r>.1?0:b*.02);w.he.rotation.z=r>.1?0:Math.sin(t*1.3+i)*.05;w.up=Math.max(0,up-dt*2);
  if(w.win>0){w.win-=dt;w.up=1;w.in_.position.y=Math.abs(Math.sin(t*8))*.6}else if(!w.jy)w.in_.position.y=0;
  w.blink-=dt;const m=w.paint[w.blink<.13?1:0];if(w.f.material.map!=m)w.f.material.map=m;if(w.blink<0)w.blink=2+Math.random()*3}
 

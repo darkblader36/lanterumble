@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Lanterumble</title>
-<meta name="claude:search" content="Lanterumble, prototipo jugable de un juego de mesa 3D para móvil: cuatro personajes recorren un festival nocturno sobre el lomo de un ajolote gigante dormido, ganan monedas en veintiún minijuegos, compran objetos y encienden faroles. Contra bots o en línea con código de sala, por turnos, partidas de 5, 8 o 12 rondas. Party game, board game, minijuegos.">
+<meta name="claude:search" content="Lanterumble, prototipo jugable de un juego de mesa 3D para móvil: cuatro personajes recorren dos mapas nocturnos (el lomo de un ajolote gigante dormido y un taller de herramientas gigantes), ganan monedas en veinticuatro minijuegos, compran objetos y encienden faroles. Contra bots o en línea con código de sala, por turnos, partidas de 5, 8 o 12 rondas. Party game, board game, minijuegos.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
 .p em{position:absolute;right:2px;top:100%;margin-top:6px;font:400 19px/1 "Titan One",Nunito,sans-serif;color:#ffe45c;-webkit-text-stroke:4px #3a2160;paint-order:stroke fill;animation:d 1.6s forwards}
 .p em.m{color:#ff9db8}
 @keyframes d{0%{transform:scale(0)}15%{transform:scale(1.25)}30%,75%{transform:scale(1);opacity:1}100%{transform:translateY(-8px);opacity:0}}
-#top2{display:flex;justify-content:space-between;align-items:center;max-width:720px;width:100%;margin:8px auto 0;gap:8px}
+.fin #pl{display:none!important}#top2{display:flex;justify-content:space-between;align-items:center;max-width:720px;width:100%;margin:8px auto 0;gap:8px}
 #rd{background:#2a1a52;border-radius:12px;padding:7px 12px;font-size:14px}
 #top2 button{background:#2a1a52;color:#fff;border:2px solid #8f7cd0;border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;font-size:14px;font-weight:900}
 #num{position:fixed;left:50%;top:31%;transform:translate(-50%,-50%) scale(0);font:400 clamp(44px,15vw,100px)/1 "Titan One",Nunito,sans-serif;color:#ffe45c;-webkit-text-stroke:5px #7a1f5c;paint-order:stroke fill;transition:transform .2s cubic-bezier(.3,1.7,.5,1);text-align:center;width:96vw;pointer-events:none}
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
 .p.on{transform:translateY(4px) scale(1.04);border-color:#ffe45c}
 #tm{background:#2a1a52;border-radius:12px;padding:5px 12px;font-weight:900}#tm.u{background:#d4245f}
 #key{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}.k{min-height:74px;border-radius:18px;border:4px solid #fff;background:#4a3585;color:#fff;font:400 32px/1 "Titan One",Nunito,sans-serif;box-shadow:0 5px 0 #2a1a52}.k:active{transform:translateY(4px)}.k.si{background:#1f9e5a}
-#card small{display:block;font-size:13px;font-weight:700}#card .o3{grid-template-columns:1fr 1fr 1fr}#card button:disabled{opacity:.55}
+#card small{display:block;font-size:13px;font-weight:700}#card .mp button{background:var(--k);text-shadow:0 1px 0 #0006}#card .o3{grid-template-columns:1fr 1fr 1fr}#card button:disabled{opacity:.55}
 .sala{display:flex;gap:8px;justify-content:center;margin-top:14px}.sala input{width:108px;text-align:center;font:900 17px/1 Nunito,sans-serif;letter-spacing:.08em;text-transform:uppercase;border:3px solid #8f7cd0;border-radius:14px;background:#fff;color:#3a2160;-webkit-user-select:text;user-select:text}.sala input::placeholder{color:#75659c;letter-spacing:0;font-size:14px}.sala .b{padding:6px 12px}
 #card .e{margin:10px 0 0;min-height:22px;color:#ffe45c}#card .cod{font:400 46px/1 "Titan One",Nunito,sans-serif;letter-spacing:.12em;margin:0 0 8px;color:#fff;-webkit-user-select:text;user-select:text}
 #av{position:fixed;left:50%;top:27%;transform:translate(-50%,-50%);width:max-content;max-width:min(92vw,520px);display:flex;align-items:center;gap:12px;background:var(--k);border:4px solid #fff;border-radius:22px;padding:12px 18px;box-shadow:0 7px 0 #2a1a52;text-shadow:0 1px 0 #0006;pointer-events:none;animation:av 3.4s both}
@@ -62,7 +62,7 @@ button:focus-visible{outline:3px solid #ffe45c;outline-offset:2px}
 @keyframes av{0%{transform:translate(-50%,-50%) scale(0)}7%{transform:translate(-50%,-50%) scale(1.1)}12%,92%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-70%);opacity:0}}
 .pop{position:fixed;left:0;top:0;font:400 24px/1 "Titan One",Nunito,sans-serif;color:#fff;-webkit-text-stroke:5px #3a2160;paint-order:stroke fill;pointer-events:none;white-space:nowrap}
 @media(max-width:420px){.p{padding:4px 6px}.p b{font-size:13px}.p span{font-size:14px;margin-right:2px}}
-@media(max-height:480px){#pl{max-width:600px;margin:0;width:calc(100% - 185px)}#card .l{grid-template-columns:1fr 1fr}#card .l .b{min-height:46px;padding:4px 12px}.p small{display:none}.p{padding:2px 8px}#top2{position:fixed;right:10px;top:8px;width:auto;flex-direction:column;align-items:flex-end}#ab{gap:6px}.b.g{min-height:46px}#card{padding:10px 14px;max-width:560px}#card h1{font-size:28px}#card p{margin-bottom:6px}#msg{padding:5px 14px;font-size:14px}}
+@media(max-height:480px){.fin #card{position:fixed;right:14px;bottom:12px;width:min(390px,47vw);max-height:calc(100% - 120px)}#pl{max-width:600px;margin:0;width:calc(100% - 185px)}#card .l{grid-template-columns:1fr 1fr}#card .l .b{min-height:46px;padding:4px 12px}.p small{display:none}.p{padding:2px 8px}#top2{position:fixed;right:10px;top:8px;width:auto;flex-direction:column;align-items:flex-end}#ab{gap:6px}.b.g{min-height:46px}#card{padding:10px 14px;max-width:560px}#card h1{font-size:28px}#card p{margin-bottom:6px}#msg{padding:5px 14px;font-size:14px}}
 </style></head><body>
 <canvas id="c" aria-label="Escena 3D del festival"></canvas>
 <div id="ui"><div><div id="pl" hidden></div><div id="top2" hidden><span id="rd"></span><span><button id="snd">Sonido: sí</button> <button id="quit">Salir</button></span></div></div>

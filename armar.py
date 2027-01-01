@@ -2,7 +2,7 @@
 from pathlib import Path
 raiz = Path(__file__).parent
 leer = lambda n: (raiz / "src" / n).read_text(encoding="utf-8")
-codigo = "{\n" + "\n".join(leer(n) for n in ["mundo.js", "motor.js", "minijuegos.js", "minijuegos2.js", "correr.js", "partida.js", "malla.js", "red.js"]) + "\n}"
+codigo = "{\n" + "\n".join(leer(n) for n in ["mundo.js", "mapa2.js", "motor.js", "minijuegos.js", "minijuegos2.js", "taller.js", "correr.js", "partida.js", "malla.js", "red.js"]) + "\n}"
 cdn = '<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>'
 pagina = leer("pagina.html")
 assert cdn in pagina
