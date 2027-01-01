@@ -31,15 +31,17 @@ let ac=null,bus,mute=false;
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
 let disco=null,sinDisco=!IOS;
 /* registro para revisar el sonido en un teléfono real: se abre agregando ?sonido al enlace */
-const DIAG=/[?&]sonido/.test(location.search),dia=[],dt0=performance.now();let diaE=null;
-function apunta(t){if(!DIAG)return;dia.push(((performance.now()-dt0)/1000).toFixed(1)+' s  '+t);if(dia.length>16)dia.shift();if(!diaE){diaE=document.createElement('pre');diaE.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px 8px;background:#000c;color:#9f9;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap;max-width:80vw;border-radius:8px';document.body.append(diaE)}diaE.textContent=dia.join('\n')}
+const DIAG=/[?&]sonido/.test(location.search),cortes=[],dia=[],dt0=performance.now();let diaE=null;
+function apunta(t){if(!DIAG)return;dia.push(((performance.now()-dt0)/1000).toFixed(1)+' s  '+t);if(dia.length>16)dia.shift();if(!diaE){diaE=document.createElement('pre');diaE.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px 8px;background:#000c;color:#9f9;font:11px/1.3 monospace;pointer-events:none;white-space:pre-wrap;max-width:80vw;border-radius:8px';document.body.append(diaE)}diaE.textContent='v3 · cortes: '+cortes.length+(cortes.length?' → '+cortes.slice(-6).join(', '):'')+'\n'+dia.join('\n')}
+/* anota cuándo el teléfono le quita el sonido al juego y cuánto tarda en devolverlo */
+let corteT=0;function corte(si){const n=performance.now();if(si&&!corteT)corteT=n;else if(!si&&corteT){cortes.push(((corteT-dt0)/1000).toFixed(0)+' s ('+((n-corteT)/1000).toFixed(1)+')');corteT=0}}
 const gira=()=>{if(disco&&!sinDisco&&suena&&disco.paused&&!document.hidden)disco.play().catch(e=>apunta('música no arranca: '+e.name))};
 const despierta=()=>{if(document.hidden)return;if(ac&&ac.state!='running')ac.resume().catch(()=>{});gira()};
 function calla(){if(ac&&ac.state=='running')ac.suspend().catch(()=>{});if(disco)disco.pause()}
 function enciende(){if(!ac){try{
  /* 'playback': suena aunque el iPhone tenga puesto el modo silencio */
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}apunta('sesión: '+(navigator.audioSession?navigator.audioSession.type:'no disponible'));
- /* más margen que 'interactive': así el audio no se corta cuando el teléfono está dibujando mucho */ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});bus=ac.createGain();bus.gain.value=mute?0:.5;bus.connect(ac.destination);ac.onstatechange=()=>{apunta('efectos: '+ac.state);setTimeout(despierta,60)};
+ /* más margen que 'interactive': así el audio no se corta cuando el teléfono está dibujando mucho */ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'balanced'});bus=ac.createGain();bus.gain.value=mute?0:.5;bus.connect(ac.destination);if(navigator.audioSession)try{navigator.audioSession.onstatechange=()=>apunta('sesión: '+navigator.audioSession.state)}catch(e){}ac.onstatechange=()=>{if(ac.state=='interrupted')corte(1);else if(ac.state=='running')corte(0);apunta('efectos: '+ac.state);setTimeout(despierta,60)};
  if(!sinDisco){disco=new Audio();disco.loop=true;disco.muted=mute;disco.setAttribute('playsinline','');disco.onerror=()=>{apunta('música: error');sinDisco=true;suena=''};for(const k of['playing','pause','waiting','stalled'])disco.addEventListener(k,()=>apunta('música: '+k));pon_disco(cur?'mini':'mapa')}
  setInterval(vigila,1000)}catch(e){}}despierta()}
 /* si el audio dice que suena pero su reloj no avanza, se reinicia */
