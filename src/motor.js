@@ -131,7 +131,7 @@ function rimClamp(p,r){const l=Math.hypot(p.x,p.z);if(l>r){p.x*=r/l;p.z*=r/l}}
 function pose(w,i,dt){w.run+=((w.mv?1:0)-w.run)*Math.min(1,dt*10);const r=w.run,s=t*(r>.1?13:2.6)+i*1.7,b=Math.sin(s),up=w.up||0;w.feet.forEach((f,j)=>{const q=j?-1:1;f.position.z=.03+r*b*.26*q;f.position.y=.12+r*Math.max(0,Math.cos(s)*q)*.17});
  w.hands.forEach((h,j)=>{h.rotation.x=r*b*.9*(j?-1:1);const a=Math.min(1,up),o=w.win>0?Math.sin(t*11+j*1.5)*.16:0;h.rotation.z=h.e*(a*(1.62+o)+(r>.1?0:.06+b*.06));h.position.set(h.e*(.27+a*.1),.76+a*.06,.02+a*.2);h.scale.setScalar(1+a*.5)});w.he.position.y=1.38+(r>.1?0:b*.02);w.he.rotation.z=r>.1?0:Math.sin(t*1.3+i)*.05;w.up=Math.max(0,up-dt*2);
  if(w.win>0){w.win-=dt;w.up=1;w.in_.position.y=Math.abs(Math.sin(t*8))*.6}else if(!w.jy)w.in_.position.y=0;
- w.blink-=dt;const m=w.paint[w.blink<.13?1:0];if(w.f.material.map!=m)w.f.material.map=m;if(w.blink<0)w.blink=2+Math.random()*3;w.vive&&w.vive(w,dt)}
+ w.blink-=dt;const m=w.paint[w.blink<.13?1:0];if(w.f.material.map!=m)w.f.material.map=m;if(w.blink<0)w.blink=2+Math.random()*3;w.vive&&w.vive(w,dt);if(w.puesto)for(const g of w.puesto)g.mueve&&g.mueve(w,dt);mueveEstela(w,dt)}
 
 /* confeti */
 const conf=new T.InstancedMesh(new T.PlaneGeometry(.16,.24),new T.MeshBasicMaterial({side:T.DoubleSide}),110),cd=[],co=new T.Object3D();{for(let i=0;i<110;i++){cd.push([(rnd()-.5)*11,rnd()*9,(rnd()-.5)*8,1+rnd()*1.6,rnd()*6]);conf.setColorAt(i,new T.Color(cols[i%5]))}conf.visible=false;conf.frustumCulled=false;arena.add(conf)}

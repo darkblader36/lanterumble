@@ -5,7 +5,7 @@ const foto3d=(()=>{const s=new T.Scene(),c=new T.PerspectiveCamera(28,1,.1,30),d
   for(let i=0;i<a.data.length;i+=4){const q=255-(b.data[i+1]-a.data[i+1]);a.data[i+3]=q;if(q)for(let j=0;j<3;j++)a.data[i+j]=Math.min(255,a.data[i+j]*255/q)}
   const r=document.createElement('canvas');r.width=r.height=N;r.getContext('2d').putImageData(a,0,0);return r}})();
 /* con gorro se toma un poco más lejos para que quepa */
-function fotoCara(w){const p=w.he.parent,y=w.he.position.y,z=w.he.rotation.z,g=/\b(fiesta|corona|sombrero|tejido|farolito|casco)\b/.test(w.ropa||'');w.he.position.y=0;const c=foto3d(w.he,g?6.1:4.9,g?.24:.08,.04,-.12);w.he.rotation.set(0,0,z);w.he.position.y=y;p.add(w.he);return c}
+function fotoCara(w){const p=w.he.parent,y=w.he.position.y,z=w.he.rotation.z,g=!!w.ropa&&w.ropa.split('.').some(k=>k!='flores'&&ROPA[RK[k]].z=='z');w.he.position.y=0;const c=foto3d(w.he,g?6.1:4.9,g?.24:.08,.04,-.12);w.he.rotation.set(0,0,z);w.he.position.y=y;p.add(w.he);return c}
 const CARA=TODOS.map(fotoCara);
 /* el farol comprado lleva la cara de su dueño */
 const pintaCara=(x,i)=>{const w=TODOS[i];x.clearRect(0,0,192,192);x.beginPath();x.arc(96,96,92,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(96,96,81,0,7);x.fillStyle=w.k;x.fill();x.fillStyle='#ffffff40';x.beginPath();x.arc(96,96,64,0,7);x.fill();x.save();x.beginPath();x.arc(96,96,84,0,7);x.clip();x.drawImage(CARA[i],6,4,180,180);x.restore()};
